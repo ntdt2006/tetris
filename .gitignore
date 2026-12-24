@@ -1,0 +1,8 @@
+target/
+nbproject/private/
+nb-configuration.xml
+*.class
+highscores.txt
+config.properties
+.DS_Store
+.DS_Store
