@@ -17,6 +17,17 @@ public class confirm_dialog extends javax.swing.JPanel {
         phim_muc = new javax.swing.JLabel[]{lbl_phim_muc_0, lbl_phim_muc_1};
     }
 
+    public void dat_noi_dung(String tieu_de, String dong_1, String dong_2, String muc_0, String phim_0,
+            String muc_1, String phim_1) {
+        lbl_1.setText(tieu_de);
+        lbl_2.setText(dong_1);
+        lbl_3.setText(dong_2);
+        lbl_muc_0.setText(muc_0);
+        lbl_phim_muc_0.setText(phim_0);
+        lbl_muc_1.setText(muc_1);
+        lbl_phim_muc_1.setText(phim_1);
+    }
+
     int so_muc() {
         return 2;
     }
@@ -28,9 +39,36 @@ public class confirm_dialog extends javax.swing.JPanel {
         return chon;
     }
 
+    private float do_hien = 1f;
+    private long mo_luc;
+    private final javax.swing.Timer hien_dan = new javax.swing.Timer(15, e -> {
+        do_hien = (float) tetris.view.effects.cham_dan((System.currentTimeMillis() - mo_luc) / 150.0);
+        if (do_hien >= 1f) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
+        repaint();
+    });
+
+    @Override
+    public void paint(java.awt.Graphics g) {
+        if (do_hien >= 1f) {
+            super.paint(g);
+            return;
+        }
+        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+        g2.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, Math.max(0f, do_hien)));
+        super.paint(g2);
+        g2.dispose();
+    }
+
     public void mo() {
         chon(0);
         setVisible(true);
+        if (!tetris.view.effects.giam_chuyen_dong()) {
+            mo_luc = System.currentTimeMillis();
+            do_hien = 0f;
+            hien_dan.restart();
+        }
     }
 
     public void len() {

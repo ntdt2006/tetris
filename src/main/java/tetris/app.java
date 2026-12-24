@@ -38,13 +38,27 @@ public class app extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
         man_dang_hien = menu;
+        ap_dung_cai_dat();
         nap_ky_luc();
+    }
+
+    public void ap_dung_cai_dat() {
+        effects.dat_giam_chuyen_dong(cai_dat.giam_chuyen_dong);
+        choi.gieng().dat_giam_chuyen_dong(cai_dat.giam_chuyen_dong);
+        choi.gieng().dat_hien_luoi(cai_dat.luoi);
+        choi.dat_ky_hieu(cai_dat.mu_mau);
+        if (choi.dieu_khien() != null) {
+            choi.dieu_khien().dat_das(cai_dat.das);
+        }
     }
 
     public void nap_ky_luc() {
         new Thread(() -> {
             String[] k = db.ky_luc();
-            java.awt.EventQueue.invokeLater(() -> menu.dat_ky_luc(k == null ? null : k[0], k == null ? null : k[1]));
+            java.awt.EventQueue.invokeLater(() -> {
+                menu.dat_ky_luc(k == null ? null : k[0], k == null ? null : k[1]);
+                choi.dat_ky_luc(k == null ? "0" : k[0]);
+            });
         }, "nap_ky_luc").start();
     }
 
@@ -74,6 +88,7 @@ public class app extends javax.swing.JFrame {
     }
 
     public void quay_lai() {
+        ap_dung_cai_dat();
         mo_man(man_truoc.equals(man_choi) ? man_choi : man_menu);
     }
 

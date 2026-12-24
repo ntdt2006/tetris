@@ -29,6 +29,24 @@ public class game extends javax.swing.JPanel {
             hop.setVisible(false);
         }
         gan_phim();
+        if (!java.beans.Beans.isDesignTime()) {
+            lam_moi();
+        }
+    }
+
+    public void lam_moi() {
+        dat_diem(0L);
+        dat_level(1, 10);
+        dat_hang(0);
+        dat_thoi_gian("00:00");
+        dat_giu((char) 0, false);
+        dat_tiep_theo((char) 0, (char) 0, (char) 0);
+        dat_chuoi(0, false);
+        gieng.xoa_het();
+        gieng.dat_nguy_hiem(false);
+        gieng.dat_dem_nguoc(0);
+        gieng.dat_chu(null, null);
+        gieng.dat_level(null);
     }
 
     public void dat_frame(app frame) {
@@ -39,12 +57,64 @@ public class game extends javax.swing.JPanel {
         return gieng;
     }
 
+    private tetris.logic.controller dieu_khien;
+
+    public void gan_dieu_khien(tetris.logic.controller c) {
+        dieu_khien = c;
+        c.dat_cho_phep(() -> isShowing() && !co_hop() && !gieng.dang_chay_hieu_ung());
+        c.gan(this, java.util.Set.of("UP", "DOWN", "S", "C"));
+    }
+
+    public tetris.logic.controller dieu_khien() {
+        return dieu_khien;
+    }
+
+    private void cho_dieu_khien(String viec) {
+        if (dieu_khien != null) {
+            dieu_khien.nhan(viec);
+        }
+    }
+
     public void bat_dau() {
         dong_hop();
+        lam_moi();
+    }
+
+    private long diem_hien, diem_dich, diem_tu;
+    private long diem_doi_luc;
+    private final javax.swing.Timer chay_diem = new javax.swing.Timer(15, e -> {
+        double p = tetris.view.effects.cham_dan((System.currentTimeMillis() - diem_doi_luc) / 300.0);
+        diem_hien = Math.round(tetris.view.effects.noi_suy(diem_tu, diem_dich, p));
+        hien_diem();
+        if (p >= 1) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
+    });
+
+    private void hien_diem() {
+        lbl_diem.setText(dinh_dang(diem_hien));
+    }
+
+    public static String dinh_dang(long so) {
+        return String.format("%,d", so).replace(',', '.');
     }
 
     public void dat_diem(String diem) {
+        chay_diem.stop();
         lbl_diem.setText(diem);
+    }
+
+    public void dat_diem(long diem) {
+        diem_tu = diem_hien;
+        diem_dich = diem;
+        diem_doi_luc = System.currentTimeMillis();
+        if (diem <= diem_hien || !isShowing() || tetris.view.effects.giam_chuyen_dong()) {
+            chay_diem.stop();
+            diem_hien = diem;
+            lbl_diem.setText(dinh_dang(diem));
+        } else {
+            chay_diem.restart();
+        }
     }
 
     public void dat_level(int level, int con_thieu) {
@@ -174,17 +244,23 @@ public class game extends javax.swing.JPanel {
         theme.phim(this, "P", this::bam_tam_dung);
         theme.phim(this, "F1", this::bam_tam_dung);
         theme.phim(this, "ENTER", this::chon_muc);
+        theme.phim(this, "C", () -> cho_dieu_khien("giu"));
         theme.phim(this, "UP", () -> {
             if (tam_dung.isVisible()) tam_dung.len();
             if (game_over.isVisible()) game_over.len();
             if (xac_nhan.isVisible()) xac_nhan.len();
+            if (!co_hop()) cho_dieu_khien("xoay_phai");
         });
         theme.phim(this, "DOWN", () -> {
             if (tam_dung.isVisible()) tam_dung.xuong();
             if (game_over.isVisible()) game_over.xuong();
             if (xac_nhan.isVisible()) xac_nhan.xuong();
+            if (!co_hop()) cho_dieu_khien("roi_nhanh");
         });
-        theme.phim(this, "S", () -> { if (tam_dung.isVisible()) frame.mo_man(app.man_cai_dat); });
+        theme.phim(this, "S", () -> {
+            if (tam_dung.isVisible()) frame.mo_man(app.man_cai_dat);
+            else if (!co_hop()) cho_dieu_khien("roi_nhanh");
+        });
         theme.phim(this, "R", () -> {
             if (tam_dung.isVisible() || (game_over.isVisible() && !game_over.la_ky_luc())) bat_dau();
         });
@@ -194,8 +270,6 @@ public class game extends javax.swing.JPanel {
             else mo_xac_nhan();
         });
         theme.phim(this, "BACK_SPACE", () -> { if (game_over.isVisible()) game_over.xoa_chu(); });
-        theme.phim(this, "F2", () -> mo_game_over(1, 9, 87, 6, 0, 186500, "thuy"));
-        theme.phim(this, "F3", () -> mo_game_over(0, 3, 12, 0, 1600, 1350, ""));
         java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
             if (isShowing() && game_over.isVisible() && game_over.la_ky_luc()
                     && e.getID() == java.awt.event.KeyEvent.KEY_TYPED) {

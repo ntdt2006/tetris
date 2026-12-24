@@ -55,6 +55,10 @@ public class effects extends JComponent {
         giam_chuyen_dong = b;
     }
 
+    public static boolean giam_chuyen_dong() {
+        return giam_chuyen_dong;
+    }
+
     public static void rung(Component c, double px, int ms) {
         if (giam_chuyen_dong || c == null) {
             return;

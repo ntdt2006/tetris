@@ -10,9 +10,38 @@ public class volume extends JComponent {
         setPreferredSize(new java.awt.Dimension(167, 10));
     }
 
-    public void dat_muc(int muc) {
-        setName(String.valueOf(Math.max(0, Math.min(100, muc))));
+    private double muc_ve = -1, muc_cu;
+    private long doi_luc;
+    private final javax.swing.Timer chay = new javax.swing.Timer(15, e -> {
+        if (System.currentTimeMillis() - doi_luc >= 150) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
         repaint();
+    });
+
+    public void dat_muc(int muc) {
+        muc_cu = muc_hien();
+        setName(String.valueOf(Math.max(0, Math.min(100, muc))));
+        doi_luc = System.currentTimeMillis();
+        muc_ve = 0;
+        if (isShowing() && !effects.giam_chuyen_dong()) {
+            chay.restart();
+        } else {
+            muc_ve = -1;
+        }
+        repaint();
+    }
+
+    private double muc_hien() {
+        if (muc_ve < 0) {
+            return muc();
+        }
+        double p = effects.cham_dan((System.currentTimeMillis() - doi_luc) / 150.0);
+        if (p >= 1) {
+            muc_ve = -1;
+            return muc();
+        }
+        return effects.noi_suy(muc_cu, muc(), p);
     }
 
     public int muc() {
@@ -24,10 +53,15 @@ public class volume extends JComponent {
     protected void paintComponent(Graphics g0) {
         Graphics2D g = (Graphics2D) g0.create();
         gfx.net(g);
-        int v = muc();
+        double v = muc_hien() / 10.0;
         for (int k = 0; k < 10; k++) {
-            g.setColor(k < v / 10 ? theme.nhan : theme.vien_1);
+            g.setColor(theme.vien_1);
             g.fill(gfx.bo(k * 17, 0, 14, getHeight(), 2));
+            double phan = Math.max(0, Math.min(1, v - k));
+            if (phan > 0) {
+                g.setColor(theme.nhan);
+                g.fill(gfx.bo(k * 17, 0, 14 * phan, getHeight(), 2));
+            }
         }
         g.dispose();
     }

@@ -106,6 +106,14 @@ public final class theme {
         l.setFont(gian(l.getFont(), px));
     }
 
+    private static String chu_phim(String key_stroke) {
+        switch (key_stroke.replace("pressed ", "")) {
+            case "ESCAPE": return "ESC";
+            case "DELETE": case "BACK_SPACE": return "DEL";
+            default: return key_stroke.replace("pressed ", "");
+        }
+    }
+
     private static String mui_ten(String key_stroke) {
         switch (key_stroke.replace("pressed ", "")) {
             case "UP": return "len";
@@ -127,6 +135,8 @@ public final class theme {
                     String mui_ten = mui_ten(key_stroke);
                     if (mui_ten != null) {
                         key.nhan(c, mui_ten);
+                    } else {
+                        key.nhan_chu(c, chu_phim(key_stroke));
                     }
                 }
             }

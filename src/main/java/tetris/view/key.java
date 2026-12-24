@@ -39,6 +39,46 @@ public class key extends JComponent {
         }
     }
 
+    public static void nhan_chu(java.awt.Container man, String chu) {
+        for (java.awt.Component c : man.getComponents()) {
+            if (c instanceof javax.swing.JLabel && c.isVisible() && chu.equalsIgnoreCase(((javax.swing.JLabel) c).getText())) {
+                key k = key_duoi(man, c.getBounds());
+                if (k != null) {
+                    k.nhan();
+                } else {
+                    sang_chu((javax.swing.JLabel) c);
+                }
+            } else if (c instanceof java.awt.Container && c.isVisible()) {
+                nhan_chu((java.awt.Container) c, chu);
+            }
+        }
+    }
+
+    private static key key_duoi(java.awt.Container man, java.awt.Rectangle chu) {
+        int cx = chu.x + chu.width / 2, cy = chu.y + chu.height / 2;
+        for (java.awt.Component c : man.getComponents()) {
+            if (c instanceof key && c.getBounds().contains(cx, cy)) {
+                return (key) c;
+            }
+        }
+        return null;
+    }
+
+    private static void sang_chu(javax.swing.JLabel l) {
+        java.awt.Color goc = l.getForeground();
+        if (goc.equals(theme.nhan_sang)) {
+            return;
+        }
+        l.setForeground(theme.nhan_sang);
+        javax.swing.Timer t = new javax.swing.Timer(sang_ms, e -> {
+            if (l.getForeground().equals(theme.nhan_sang)) {
+                l.setForeground(goc);
+            }
+        });
+        t.setRepeats(false);
+        t.start();
+    }
+
     private double do_sang() {
         double t = (System.currentTimeMillis() - lan_nhan) / (double) sang_ms;
         return t >= 1 ? 0 : 1 - effects.cham_dan(t);

@@ -24,7 +24,7 @@ public class help extends javax.swing.JPanel {
         theme.gian_chu(lbl_40, 1f);
         theme.phim(this, "ESCAPE", () -> frame.mo_man(app.man_menu));
         theme.phim(this, "BACK_SPACE", () -> frame.mo_man(app.man_menu));
-        for (String k : new String[]{"UP", "DOWN", "LEFT", "RIGHT"}) {
+        for (String k : new String[]{"UP", "DOWN", "LEFT", "RIGHT", "Z", "SPACE", "C", "P"}) {
             theme.phim(this, k, () -> { });
         }
     }

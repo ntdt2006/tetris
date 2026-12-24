@@ -12,13 +12,50 @@ public class toggle extends JComponent {
         setPreferredSize(new java.awt.Dimension(46, 24));
     }
 
-    public void dat_bat(boolean bat) {
-        setName(bat ? "bat" : "tat");
+    private double vi_tri = -1;
+    private long doi_luc;
+    private final javax.swing.Timer truot = new javax.swing.Timer(15, e -> {
+        if (System.currentTimeMillis() - doi_luc >= 120) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
         repaint();
+    });
+
+    public void dat_bat(boolean bat) {
+        if (bat == bat()) {
+            return;
+        }
+        vi_tri = bat ? 0 : 1;
+        setName(bat ? "bat" : "tat");
+        doi_luc = System.currentTimeMillis();
+        if (isShowing() && !effects.giam_chuyen_dong()) {
+            truot.restart();
+        } else {
+            vi_tri = -1;
+        }
+        repaint();
+    }
+
+    private double tien_do() {
+        double dich = bat() ? 1 : 0;
+        if (vi_tri < 0) {
+            return dich;
+        }
+        double p = effects.cham_dan((System.currentTimeMillis() - doi_luc) / 120.0);
+        if (p >= 1) {
+            vi_tri = -1;
+            return dich;
+        }
+        return effects.noi_suy(vi_tri, dich, p);
     }
 
     public boolean bat() {
         return !"tat".equals(getName());
+    }
+
+    private static Color tron(Color a, Color b, double t) {
+        return new Color((int) effects.noi_suy(a.getRed(), b.getRed(), t),
+                (int) effects.noi_suy(a.getGreen(), b.getGreen(), t), (int) effects.noi_suy(a.getBlue(), b.getBlue(), t));
     }
 
     @Override
@@ -26,11 +63,11 @@ public class toggle extends JComponent {
         Graphics2D g = (Graphics2D) g0.create();
         gfx.net(g);
         int w = getWidth(), h = getHeight();
-        boolean bat = bat();
-        g.setColor(bat ? theme.nhan : theme.vien_2);
+        double p = tien_do();
+        g.setColor(tron(theme.vien_2, theme.nhan, p));
         g.fill(gfx.bo(0, 0, w, h, h / 2.0));
-        g.setColor(bat ? Color.WHITE : theme.chu_2);
-        g.fill(new Ellipse2D.Double(bat ? w - h + 3 : 3, 3, h - 6, h - 6));
+        g.setColor(tron(theme.chu_2, Color.WHITE, p));
+        g.fill(new Ellipse2D.Double(effects.noi_suy(3, w - h + 3, p), 3, h - 6, h - 6));
         g.dispose();
     }
 }

@@ -5,21 +5,9 @@ import tetris.view.theme;
 
 public class leaderboard extends javax.swing.JPanel {
     private app frame;
-    private long lan_bam_xoa;
+    private final confirm_dialog hoi_xoa = new confirm_dialog();
     private Runnable khi_xoa;
     private String[][] ds_hien = new String[0][];
-    private static final String[][] mau = {
-            {"thuy", "186.500", "9", "87", "hôm nay"},
-            {"Minh", "184.200", "9", "88", "18/12"},
-            {"ntdt", "158.500", "8", "79", "17/12"},
-            {"An", "133.000", "8", "74", "17/12"},
-            {"Bình", "91.500", "6", "52", "16/12"},
-            {"Chi", "76.000", "6", "48", "16/12"},
-            {"Dũng", "62.000", "5", "41", "15/12"},
-            {"Nhi", "54.500", "5", "38", "15/12"},
-            {"Nam", "49.000", "4", "33", "14/12"},
-            {"Hà", "2.950", "1", "7", "13/12"}
-    };
 
     public leaderboard() {
         initComponents();
@@ -75,9 +63,30 @@ public class leaderboard extends javax.swing.JPanel {
         theme.gian_chu(lbl_5, 1f);
         theme.gian_chu(lbl_6, 1f);
         theme.gian_chu(lbl_7, 1f);
-        dat_danh_sach(mau, 0);
-        theme.phim(this, "ENTER", () -> frame.mo_man(app.man_choi));
-        theme.phim(this, "ESCAPE", () -> frame.mo_man(app.man_menu));
+        hoi_xoa.dat_noi_dung("XÓA BẢNG?", "Toàn bộ điểm trong bảng xếp hạng sẽ bị xóa", "và không lấy lại được.",
+                "Hủy", "ESC", "Xóa bảng", "ENTER");
+        add(hoi_xoa, 0);
+        hoi_xoa.setBounds(0, 0, 800, 720);
+        hoi_xoa.setVisible(false);
+        dat_danh_sach(new String[0][], 0);
+        theme.phim(this, "ENTER", () -> {
+            if (!hoi_xoa.isVisible()) {
+                frame.mo_man(app.man_choi);
+            } else if (hoi_xoa.dang_chon() == 1) {
+                xoa_bang();
+            } else {
+                hoi_xoa.setVisible(false);
+            }
+        });
+        theme.phim(this, "ESCAPE", () -> {
+            if (hoi_xoa.isVisible()) {
+                hoi_xoa.setVisible(false);
+            } else {
+                frame.mo_man(app.man_menu);
+            }
+        });
+        theme.phim(this, "UP", () -> { if (hoi_xoa.isVisible()) hoi_xoa.len(); });
+        theme.phim(this, "DOWN", () -> { if (hoi_xoa.isVisible()) hoi_xoa.xuong(); });
         theme.phim(this, "DELETE", this::bam_xoa);
         theme.phim(this, "BACK_SPACE", this::bam_xoa);
     }
@@ -91,20 +100,17 @@ public class leaderboard extends javax.swing.JPanel {
     }
 
     private void bam_xoa() {
-        long bay_gio = System.currentTimeMillis();
-        if (bay_gio - lan_bam_xoa < 3000) {
-            lan_bam_xoa = 0;
-            lbl_xoa_bang.setText("Xóa bảng");
-            if (khi_xoa != null) khi_xoa.run();
-            dat_danh_sach(new String[0][], 0);
-        } else {
-            lan_bam_xoa = bay_gio;
-            lbl_xoa_bang.setText("Bấm lần nữa để xóa");
-            lbl_xoa_bang.setSize(150, lbl_xoa_bang.getHeight());
-            javax.swing.Timer t = new javax.swing.Timer(3000, e -> lbl_xoa_bang.setText("Xóa bảng"));
-            t.setRepeats(false);
-            t.start();
+        if (!hoi_xoa.isVisible() && ds_hien.length > 0) {
+            hoi_xoa.mo();
         }
+    }
+
+    private void xoa_bang() {
+        hoi_xoa.setVisible(false);
+        if (khi_xoa != null) {
+            khi_xoa.run();
+        }
+        dat_danh_sach(new String[0][], 0);
     }
 
     public void danh_dau_moi(int hang_moi) {

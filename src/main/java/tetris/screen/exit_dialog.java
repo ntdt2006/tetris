@@ -23,9 +23,36 @@ public class exit_dialog extends javax.swing.JPanel {
         return chon;
     }
 
+    private float do_hien = 1f;
+    private long mo_luc;
+    private final javax.swing.Timer hien_dan = new javax.swing.Timer(15, e -> {
+        do_hien = (float) tetris.view.effects.cham_dan((System.currentTimeMillis() - mo_luc) / 150.0);
+        if (do_hien >= 1f) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
+        repaint();
+    });
+
+    @Override
+    public void paint(java.awt.Graphics g) {
+        if (do_hien >= 1f) {
+            super.paint(g);
+            return;
+        }
+        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+        g2.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, Math.max(0f, do_hien)));
+        super.paint(g2);
+        g2.dispose();
+    }
+
     public void mo() {
         chon(0);
         setVisible(true);
+        if (!tetris.view.effects.giam_chuyen_dong()) {
+            mo_luc = System.currentTimeMillis();
+            do_hien = 0f;
+            hien_dan.restart();
+        }
     }
 
     public void len() {
