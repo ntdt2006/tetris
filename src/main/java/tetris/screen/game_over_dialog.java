@@ -43,6 +43,14 @@ public class game_over_dialog extends javax.swing.JPanel {
         return ky_luc ? 3 : 2;
     }
 
+    public void bao_thieu_ten() {
+        o_nhap.bao_loi();
+        tetris.view.effects.rung(o_nhap, 6, 320);
+        tetris.view.effects.rung(lbl_ten, 6, 320);
+        tetris.view.effects.rung(lbl_con_tro, 6, 320);
+        tetris.view.effects.nhay_mau(lbl_nhan_ten, theme.nguy_hiem, 620);
+    }
+
     public boolean la_ky_luc() {
         return ky_luc;
     }
@@ -122,6 +130,11 @@ public class game_over_dialog extends javax.swing.JPanel {
         if (ten.length() < toi_da_ten) {
             ten.append(c);
             cap_nhat_ten();
+            o_nhap.loe();
+            tetris.view.effects.nhay_mau(lbl_ten, theme.nhan_bang, 220);
+        } else {
+            tetris.view.effects.nhay_mau(lbl_dem_chu, theme.nguy_hiem, 520);
+            tetris.view.effects.rung(lbl_dem_chu, 3, 220);
         }
     }
 
@@ -129,6 +142,7 @@ public class game_over_dialog extends javax.swing.JPanel {
         if (ky_luc && ten.length() > 0) {
             ten.setLength(ten.length() - 1);
             cap_nhat_ten();
+            o_nhap.loe();
         }
     }
 
@@ -147,15 +161,27 @@ public class game_over_dialog extends javax.swing.JPanel {
         return chon;
     }
 
+    private double tien_do = 1;
     private float do_hien = 1f;
     private long mo_luc;
     private final javax.swing.Timer hien_dan = new javax.swing.Timer(15, e -> {
-        do_hien = (float) tetris.view.effects.cham_dan((System.currentTimeMillis() - mo_luc) / 150.0);
+        tien_do = Math.min(1, (System.currentTimeMillis() - mo_luc) / 480.0);
+        do_hien = (float) tetris.view.effects.cham_dan(Math.min(1, tien_do * 1.4));
+        if (tien_do < 1) do_hien = Math.min(do_hien, 0.999f);
         if (do_hien >= 1f) {
             ((javax.swing.Timer) e.getSource()).stop();
         }
         repaint();
     });
+
+    @Override
+    protected void paintChildren(java.awt.Graphics g) {
+        if (do_hien >= 1f) {
+            super.paintChildren(g);
+        } else {
+            tetris.view.effects.ve_bat_ra(this, g, overlay_1, hop, tien_do);
+        }
+    }
 
     @Override
     public void paint(java.awt.Graphics g) {
@@ -176,6 +202,30 @@ public class game_over_dialog extends javax.swing.JPanel {
             mo_luc = System.currentTimeMillis();
             do_hien = 0f;
             hien_dan.restart();
+            tien_do = 0;
+            javax.swing.Timer loe = new javax.swing.Timer(480, e -> khung_chon.loe());
+            loe.setRepeats(false);
+            loe.start();
+            javax.swing.Timer rung = new javax.swing.Timer(280, e -> tetris.view.effects.rung(lbl_game_over, 5, 360));
+            rung.setRepeats(false);
+            rung.start();
+            String so = lbl_diem.getText().replaceAll("[^0-9]", "");
+            if (!so.isEmpty()) {
+                tetris.view.effects.dem_so(lbl_diem, Long.parseLong(so), 900);
+            }
+            if (ky_luc) {
+                int[] lan = {0};
+                javax.swing.Timer nhay = new javax.swing.Timer(500, null);
+                nhay.addActionListener(e -> {
+                    if (lan[0]++ >= 4 || !isVisible()) {
+                        nhay.stop();
+                        return;
+                    }
+                    tetris.view.effects.nhay_mau(lbl_ky_luc, java.awt.Color.WHITE, 460);
+                });
+                nhay.setInitialDelay(600);
+                nhay.start();
+            }
         }
     }
 
@@ -189,11 +239,7 @@ public class game_over_dialog extends javax.swing.JPanel {
 
     public void chon(int i) {
         chon = i;
-        for (int k = 0; k < muc.length; k++) {
-            muc[k].setForeground(k == i ? theme.chu_1 : theme.chu_2);
-            phim_muc[k].setForeground(k == i ? theme.nhan_bang : theme.chu_3);
-        }
-        tetris.view.effects.truot(khung_chon, khung_chon.getX(), y_muc_dau - 30 + i * 60, isShowing() ? 120 : 0);
+        tetris.view.effects.chon_dong(khung_chon, khung_chon.getX(), y_muc_dau - 30 + i * 60, muc, phim_muc, i, muc.length);
     }
 
     static {

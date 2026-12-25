@@ -8,6 +8,13 @@ public class menu extends javax.swing.JPanel {
     private int chon = 0;
     private javax.swing.JLabel[] muc, phim_muc;
     public final exit_dialog hoi_thoat = new exit_dialog();
+    private static final int x_muc = 265, lech_chon = 8, x_khung = 190, y_khung = 270, cach = 62;
+    private final java.util.Map<javax.swing.JLabel, java.awt.Color> mau_dich = new java.util.HashMap<>();
+    private final javax.swing.Timer nhip_mau = new javax.swing.Timer(16, e -> buoc_mau());
+    private final javax.swing.Timer nhip_vao = new javax.swing.Timer(16, e -> buoc_vao());
+    private final javax.swing.Timer nhip_so = new javax.swing.Timer(16, e -> buoc_so());
+    private long vao_luc, so_luc, so_dich;
+    private boolean dang_vao, dang_mo;
 
     public menu() {
         initComponents();
@@ -62,32 +69,160 @@ public class menu extends javax.swing.JPanel {
         lbl_nhan_ky_luc.setVisible(co);
         lbl_ky_luc.setVisible(co);
         lbl_nguoi_ky_luc.setVisible(co);
+        nhip_so.stop();
         if (co) {
             lbl_ky_luc.setText(diem);
             lbl_nguoi_ky_luc.setText(ten == null ? "" : ten);
             int rong = lbl_ky_luc.getFontMetrics(lbl_ky_luc.getFont()).stringWidth(diem);
             lbl_nguoi_ky_luc.setLocation(lbl_ky_luc.getX() + rong + 10, lbl_nguoi_ky_luc.getY());
+            String so = diem.replaceAll("[^0-9]", "");
+            if (!so.isEmpty() && !tetris.view.effects.giam_chuyen_dong() && !java.beans.Beans.isDesignTime()) {
+                so_dich = Long.parseLong(so);
+                so_luc = System.currentTimeMillis();
+                buoc_so();
+                nhip_so.start();
+            }
         }
+    }
+
+    private void buoc_so() {
+        double p = Math.min(1, (System.currentTimeMillis() - so_luc) / 800.0);
+        long v = Math.round(so_dich * tetris.view.effects.cham_dan(p));
+        lbl_ky_luc.setText(String.format("%,d", v).replace(',', '.'));
+        if (p >= 1) nhip_so.stop();
+    }
+
+    public void khi_hien() {
+        dang_mo = false;
+        logo.chay();
+        if (tetris.view.effects.giam_chuyen_dong()) {
+            dang_vao = false;
+            nhip_vao.stop();
+            lbl_1.setForeground(theme.chu_3);
+            chon(chon);
+            return;
+        }
+        dang_vao = true;
+        vao_luc = System.currentTimeMillis();
+        java.awt.Color nen = getBackground();
+        for (int k = 0; k < muc.length; k++) {
+            muc[k].setForeground(nen);
+            phim_muc[k].setForeground(nen);
+            mau_dich.remove(muc[k]);
+            mau_dich.remove(phim_muc[k]);
+        }
+        lbl_1.setForeground(nen);
+        mau_dich.remove(lbl_1);
+        khung_chon.setVisible(false);
+        buoc_vao();
+        nhip_vao.start();
+    }
+
+    private void buoc_vao() {
+        long t = System.currentTimeMillis() - vao_luc;
+        boolean xong = true;
+        for (int k = 0; k < muc.length; k++) {
+            double p = Math.max(0, Math.min(1, (t - 450 - k * 80) / 380.0));
+            if (p < 1) xong = false;
+            if (p <= 0) continue;
+            int lui = (int) Math.round((1 - tetris.view.effects.cham_dan(p)) * 48);
+            muc[k].setLocation(x_muc + (k == chon ? lech_chon : 0) - lui, y_muc(k));
+            phim_muc[k].setLocation(462 + lui, phim_muc[k].getY());
+            if (!mau_dich.containsKey(muc[k])) {
+                doi_mau(muc[k], k == chon ? theme.chu_1 : theme.chu_2);
+                doi_mau(phim_muc[k], k == chon ? theme.nhan_bang : theme.chu_3);
+            }
+            if (k == chon) {
+                khung_chon.setVisible(true);
+                khung_chon.setLocation(x_khung - lui, y_khung + chon * cach);
+            }
+        }
+        if (t > 900 && !mau_dich.containsKey(lbl_1)) doi_mau(lbl_1, theme.chu_3);
+        if (xong) {
+            nhip_vao.stop();
+            dang_vao = false;
+        }
+    }
+
+    private int y_muc(int k) {
+        return 309 + k * cach;
+    }
+
+    private void doi_mau(javax.swing.JLabel l, java.awt.Color c) {
+        mau_dich.put(l, c);
+        nhip_mau.start();
+    }
+
+    private void buoc_mau() {
+        boolean xong = true;
+        for (java.util.Map.Entry<javax.swing.JLabel, java.awt.Color> e : mau_dich.entrySet()) {
+            java.awt.Color a = e.getKey().getForeground(), b = e.getValue();
+            if (a.equals(b)) continue;
+            int r = gan(a.getRed(), b.getRed()), g = gan(a.getGreen(), b.getGreen()), x = gan(a.getBlue(), b.getBlue());
+            e.getKey().setForeground(new java.awt.Color(r, g, x));
+            xong = false;
+        }
+        if (xong) nhip_mau.stop();
+    }
+
+    private static int gan(int a, int b) {
+        int d = b - a;
+        if (Math.abs(d) <= 3) return b;
+        return a + (int) Math.round(d * 0.2);
     }
 
     public void chon(int i) {
         chon = i;
-        for (int k = 0; k < muc.length; k++) {
-            muc[k].setForeground(k == i ? theme.chu_1 : theme.chu_2);
-            phim_muc[k].setForeground(k == i ? theme.nhan_bang : theme.chu_3);
+        if (dang_vao) {
+            buoc_vao();
+            return;
         }
-        tetris.view.effects.truot(khung_chon, 190, 270 + i * 62, isShowing() ? 120 : 0);
+        boolean dong = isShowing() && !tetris.view.effects.giam_chuyen_dong();
+        for (int k = 0; k < muc.length; k++) {
+            java.awt.Color c1 = k == i ? theme.chu_1 : theme.chu_2, c2 = k == i ? theme.nhan_bang : theme.chu_3;
+            if (dong) {
+                doi_mau(muc[k], c1);
+                doi_mau(phim_muc[k], c2);
+            } else {
+                mau_dich.remove(muc[k]);
+                mau_dich.remove(phim_muc[k]);
+                muc[k].setForeground(c1);
+                phim_muc[k].setForeground(c2);
+            }
+            tetris.view.effects.truot(muc[k], x_muc + (k == i ? lech_chon : 0), y_muc(k), dong ? 140 : 0);
+            phim_muc[k].setLocation(462, phim_muc[k].getY());
+        }
+        khung_chon.setVisible(true);
+        tetris.view.effects.truot(khung_chon, x_khung, y_khung + i * cach, dong ? 120 : 0);
+        if (dong) {
+            javax.swing.Timer t = new javax.swing.Timer(110, e -> khung_chon.cham());
+            t.setRepeats(false);
+            t.start();
+        }
     }
 
     private void chon_muc(int i) {
+        if (dang_mo) return;
         chon(i);
-        switch (i) {
-            case 0: frame.mo_man(app.man_choi); break;
-            case 1: frame.mo_man(app.man_xep_hang); break;
-            case 2: frame.mo_man(app.man_huong_dan); break;
-            case 3: frame.mo_man(app.man_cai_dat); break;
-            default: hoi_thoat.mo();
+        Runnable viec = () -> {
+            dang_mo = false;
+            switch (i) {
+                case 0: frame.mo_man(app.man_choi); break;
+                case 1: frame.mo_man(app.man_xep_hang); break;
+                case 2: frame.mo_man(app.man_huong_dan); break;
+                case 3: frame.mo_man(app.man_cai_dat); break;
+                default: hoi_thoat.mo();
+            }
+        };
+        if (tetris.view.effects.giam_chuyen_dong() || !isShowing()) {
+            viec.run();
+            return;
         }
+        dang_mo = true;
+        khung_chon.loe();
+        javax.swing.Timer t = new javax.swing.Timer(150, e -> viec.run());
+        t.setRepeats(false);
+        t.start();
     }
 
     static {

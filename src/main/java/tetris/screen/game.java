@@ -34,6 +34,26 @@ public class game extends javax.swing.JPanel {
         }
     }
 
+    private int level_cu = 1, hang_cu = 0;
+    private char giu_cu, tiep_cu;
+
+    private void vao_hud() {
+        if (tetris.view.effects.giam_chuyen_dong() || java.beans.Beans.isDesignTime()) {
+            return;
+        }
+        for (java.awt.Component c : getComponents()) {
+            if (c == tam_dung || c == game_over || c == xac_nhan || !c.isVisible()) {
+                continue;
+            }
+            if (c == gieng) {
+                tetris.view.effects.nay_ve(c, 0, -20, 420);
+                continue;
+            }
+            boolean trai = c.getX() + c.getWidth() / 2 < getWidth() / 2;
+            tetris.view.effects.nay_ve(c, trai ? -56 : 56, 0, 360);
+        }
+    }
+
     public void lam_moi() {
         dat_diem(0L);
         dat_level(1, 10);
@@ -78,6 +98,7 @@ public class game extends javax.swing.JPanel {
     public void bat_dau() {
         dong_hop();
         lam_moi();
+        vao_hud();
     }
 
     private long diem_hien, diem_dich, diem_tu;
@@ -105,6 +126,14 @@ public class game extends javax.swing.JPanel {
     }
 
     public void dat_diem(long diem) {
+        long ky_luc_so = 0;
+        String kl = lbl_ky_luc.getText().replaceAll("[^0-9]", "");
+        if (!kl.isEmpty() && kl.length() < 18) ky_luc_so = Long.parseLong(kl);
+        if (ky_luc_so > 0 && diem_dich <= ky_luc_so && diem > ky_luc_so) {
+            tetris.view.effects.nhay_mau(lbl_ky_luc, theme.vang, 1200);
+            tetris.view.effects.nhay_mau(lbl_6, theme.vang, 1200);
+            tetris.view.effects.nay_ve(lbl_ky_luc, 0, -10, 300);
+        }
         diem_tu = diem_hien;
         diem_dich = diem;
         diem_doi_luc = System.currentTimeMillis();
@@ -120,11 +149,21 @@ public class game extends javax.swing.JPanel {
     public void dat_level(int level, int con_thieu) {
         lbl_level.setText(String.valueOf(level));
         lbl_con_lai.setText(con_thieu + " hàng nữa lên level " + (level + 1));
-        thanh_level.setSize((int) Math.round(174 * (10 - con_thieu) / 10.0), 4);
+        int rong = (int) Math.round(174 * (10 - con_thieu) / 10.0);
+        tetris.view.effects.co_gian(thanh_level, rong, 4, rong < thanh_level.getWidth() ? 0 : 320);
+        if (level > level_cu) {
+            tetris.view.effects.nhay_mau(lbl_level, theme.nhan_sang, 800);
+            tetris.view.effects.nay_ve(lbl_level, 0, -10, 260);
+        }
+        level_cu = level;
     }
 
     public void dat_hang(int hang) {
         lbl_hang.setText(String.valueOf(hang));
+        if (hang > hang_cu) {
+            tetris.view.effects.nhay_mau(lbl_hang, theme.nhan_sang, 450);
+        }
+        hang_cu = hang;
     }
 
     public void dat_thoi_gian(String thoi_gian) {
@@ -138,12 +177,22 @@ public class game extends javax.swing.JPanel {
     public void dat_giu(char khoi, boolean mo) {
         khoi_giu.dat_khoi(khoi);
         khoi_giu.dat_mo(mo);
+        if (khoi != 0 && khoi != giu_cu) {
+            tetris.view.effects.nay_ve(khoi_giu, 0, -16, 240);
+        }
+        giu_cu = khoi;
     }
 
     public void dat_tiep_theo(char a, char b, char c) {
         tiep_0.dat_khoi(a);
         tiep_1.dat_khoi(b);
         tiep_2.dat_khoi(c);
+        if (a != 0 && tiep_cu != 0 && a != tiep_cu) {
+            for (java.awt.Component p : new java.awt.Component[]{tiep_0, tiep_1, tiep_2}) {
+                tetris.view.effects.nay_ve(p, 0, 28, 220);
+            }
+        }
+        tiep_cu = a;
     }
 
     public void dat_ky_hieu(boolean b) {
@@ -153,8 +202,27 @@ public class game extends javax.swing.JPanel {
         }
     }
 
+    private int combo_cu;
+    private boolean b2b_cu;
+
     public void dat_chuoi(int combo, boolean b2b) {
         boolean co_combo = combo > 0;
+        if (co_combo && combo > combo_cu) {
+            tetris.view.effects.nay_ve(chip_combo, 0, -10, 260);
+            tetris.view.effects.nay_ve(lbl_combo, 0, -10, 260);
+            tetris.view.effects.nhay_mau(lbl_combo, java.awt.Color.WHITE, 420);
+        }
+        if (b2b && !b2b_cu) {
+            javax.swing.Timer t = new javax.swing.Timer(40, e -> {
+                tetris.view.effects.nay_ve(chip_b2b, 0, -10, 260);
+                tetris.view.effects.nay_ve(lbl_b2b, 0, -10, 260);
+                tetris.view.effects.nhay_mau(lbl_b2b, java.awt.Color.WHITE, 420);
+            });
+            t.setRepeats(false);
+            t.start();
+        }
+        combo_cu = combo;
+        b2b_cu = b2b;
         lbl_combo.setText("COMBO ×" + combo);
         lbl_combo.setVisible(co_combo);
         chip_combo.setVisible(co_combo);
@@ -217,6 +285,8 @@ public class game extends javax.swing.JPanel {
                 if (!game_over.ten().isBlank()) {
                     dong_hop();
                     frame.mo_xep_hang(game_over.hang_xep());
+                } else {
+                    game_over.bao_thieu_ten();
                 }
             } else if (muc.equals("Chơi lại")) {
                 bat_dau();
@@ -224,10 +294,10 @@ public class game extends javax.swing.JPanel {
                 ve_menu();
             }
         } else if (xac_nhan.isVisible()) {
-            if (xac_nhan.dang_chon() == 0) {
-                tiep_tuc();
-            } else {
-                ve_menu();
+            switch (xac_nhan.dang_chon()) {
+                case 0: tiep_tuc(); break;
+                case 1: bat_dau(); break;
+                default: ve_menu();
             }
         }
     }
@@ -262,13 +332,14 @@ public class game extends javax.swing.JPanel {
             else if (!co_hop()) cho_dieu_khien("roi_nhanh");
         });
         theme.phim(this, "R", () -> {
-            if (tam_dung.isVisible() || (game_over.isVisible() && !game_over.la_ky_luc())) bat_dau();
+            if (tam_dung.isVisible() || xac_nhan.isVisible() || (game_over.isVisible() && !game_over.la_ky_luc())) bat_dau();
         });
         theme.phim(this, "ESCAPE", () -> {
             if (tam_dung.isVisible() || game_over.isVisible()) ve_menu();
             else if (xac_nhan.isVisible()) tiep_tuc();
             else mo_xac_nhan();
         });
+        theme.phim(this, "M", () -> { if (xac_nhan.isVisible()) ve_menu(); });
         theme.phim(this, "BACK_SPACE", () -> { if (game_over.isVisible()) game_over.xoa_chu(); });
         java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
             if (isShowing() && game_over.isVisible() && game_over.la_ky_luc()

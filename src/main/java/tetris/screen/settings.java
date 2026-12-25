@@ -11,6 +11,8 @@ public class settings extends javax.swing.JPanel {
     public boolean bong_khoi = true, luoi = true, giam_chuyen_dong = false, mu_mau = false;
 
     private app frame;
+    private final tetris.view.reveal hien = new tetris.view.reveal(this);
+    private boolean dang_luu;
     private int chon = 0;
     private int[] so_cu;
     private boolean[] bat_cu;
@@ -36,15 +38,47 @@ public class settings extends javax.swing.JPanel {
         theme.phim(this, "LEFT", () -> doi(-1));
         theme.phim(this, "RIGHT", () -> doi(1));
         theme.phim(this, "ENTER", () -> {
+            if (dang_luu) return;
             if (khi_luu != null) khi_luu.run();
-            frame.quay_lai();
+            if (tetris.view.effects.giam_chuyen_dong()) {
+                frame.quay_lai();
+                return;
+            }
+            dang_luu = true;
+            khung_chon.loe();
+            javax.swing.Timer t = new javax.swing.Timer(160, e -> {
+                dang_luu = false;
+                frame.quay_lai();
+            });
+            t.setRepeats(false);
+            t.start();
         });
         theme.phim(this, "R", this::mac_dinh);
         theme.phim(this, "ESCAPE", () -> {
+            if (dang_luu) return;
+            int[] truoc = {nhac_nen, hieu_ung, do_kho, das};
             nhac_nen = so_cu[0]; hieu_ung = so_cu[1]; do_kho = so_cu[2]; das = so_cu[3];
             bong_khoi = bat_cu[0]; luoi = bat_cu[1]; giam_chuyen_dong = bat_cu[2]; mu_mau = bat_cu[3];
             cap_nhat();
-            frame.quay_lai();
+            if (tetris.view.effects.giam_chuyen_dong()) {
+                frame.quay_lai();
+                return;
+            }
+            int[] dong_so = {0, 1, 2, 4};
+            boolean co_doi = false;
+            for (int k = 0; k < 4; k++) {
+                if (truoc[k] != so_cu[k]) {
+                    co_doi = true;
+                    tetris.view.effects.nhay_mau(nhan_gia_tri(dong_so[k]), theme.canh_bao, 420);
+                }
+            }
+            dang_luu = true;
+            javax.swing.Timer t = new javax.swing.Timer(co_doi ? 260 : 120, e -> {
+                dang_luu = false;
+                frame.quay_lai();
+            });
+            t.setRepeats(false);
+            t.start();
         });
     }
 
@@ -56,7 +90,16 @@ public class settings extends javax.swing.JPanel {
         khi_luu = viec;
     }
 
+    @Override
+    public void paint(java.awt.Graphics g) {
+        if (!hien.ve(g, super::paint)) {
+            super.paint(g);
+        }
+    }
+
     public void khi_hien() {
+        hien.chay();
+        dang_luu = false;
         so_cu = new int[]{nhac_nen, hieu_ung, do_kho, das};
         bat_cu = new boolean[]{bong_khoi, luoi, giam_chuyen_dong, mu_mau};
         chon(0);
@@ -65,10 +108,7 @@ public class settings extends javax.swing.JPanel {
 
     public void chon(int i) {
         chon = i;
-        for (int k = 0; k < dong.length; k++) {
-            dong[k].setForeground(k == i ? theme.chu_1 : theme.chu_2);
-        }
-        tetris.view.effects.truot(khung_chon, 40, y_dong[i], isShowing() ? 120 : 0);
+        tetris.view.effects.chon_dong(khung_chon, 40, y_dong[i], dong, null, i, dong.length);
     }
 
     public void mac_dinh() {
@@ -81,9 +121,24 @@ public class settings extends javax.swing.JPanel {
         giam_chuyen_dong = false;
         mu_mau = false;
         cap_nhat();
+        khung_chon.loe();
+        for (int i : new int[]{0, 1, 2, 4}) {
+            tetris.view.effects.nhay_mau(nhan_gia_tri(i), theme.nhan_sang, 500);
+        }
+    }
+
+    private javax.swing.JLabel nhan_gia_tri(int dong_so) {
+        switch (dong_so) {
+            case 0: return lbl_nhac_nen;
+            case 1: return lbl_hieu_ung;
+            case 2: return lbl_do_kho;
+            case 4: return lbl_das;
+            default: return null;
+        }
     }
 
     private void doi(int huong) {
+        int[] truoc = {nhac_nen, hieu_ung, do_kho, das};
         switch (chon) {
             case 0: nhac_nen = Math.max(0, Math.min(100, nhac_nen + huong * 10)); break;
             case 1: hieu_ung = Math.max(0, Math.min(100, hieu_ung + huong * 10)); break;
@@ -95,6 +150,16 @@ public class settings extends javax.swing.JPanel {
             default: mu_mau = !mu_mau;
         }
         cap_nhat();
+        if (chon == 2) (huong < 0 ? arrow_1 : arrow_2).nhan();
+        if (chon == 4) (huong < 0 ? arrow_3 : arrow_4).nhan();
+        boolean dung_bien = (chon == 0 && truoc[0] == nhac_nen) || (chon == 1 && truoc[1] == hieu_ung)
+                || (chon == 2 && truoc[2] == do_kho) || (chon == 4 && truoc[3] == das);
+        if (dung_bien) {
+            tetris.view.effects.rung(nhan_gia_tri(chon), 3, 220);
+            return;
+        }
+        tetris.view.effects.nhay_mau(nhan_gia_tri(chon), theme.nhan_sang, 360);
+        tetris.view.effects.nay_ve(nhan_gia_tri(chon), huong * 6, 0, 160);
     }
 
     public void cap_nhat() {

@@ -113,6 +113,188 @@ public class effects extends JComponent {
         t.start();
     }
 
+    private static final Map<javax.swing.JLabel, Timer> dang_nhay = new HashMap<>();
+    private static final Map<javax.swing.JLabel, java.awt.Color> mau_goc = new HashMap<>();
+
+    public static void nhay_mau(javax.swing.JLabel l, java.awt.Color sang, int ms) {
+        if (giam_chuyen_dong || l == null) {
+            return;
+        }
+        Timer cu = dang_nhay.remove(l);
+        if (cu != null) {
+            cu.stop();
+        }
+        java.awt.Color goc = mau_goc.computeIfAbsent(l, k -> l.getForeground());
+        long bat_dau = System.currentTimeMillis();
+        Timer t = new Timer(16, null);
+        t.addActionListener(e -> {
+            double p = Math.min(1, (System.currentTimeMillis() - bat_dau) / (double) ms);
+            double q = nhanh_dan(p);
+            l.setForeground(new java.awt.Color(
+                    (int) Math.round(noi_suy(sang.getRed(), goc.getRed(), q)),
+                    (int) Math.round(noi_suy(sang.getGreen(), goc.getGreen(), q)),
+                    (int) Math.round(noi_suy(sang.getBlue(), goc.getBlue(), q))));
+            if (p >= 1) {
+                t.stop();
+                dang_nhay.remove(l);
+                mau_goc.remove(l);
+            }
+        });
+        dang_nhay.put(l, t);
+        t.start();
+    }
+
+    private static final Map<javax.swing.JLabel, Timer> dang_dem = new HashMap<>();
+
+    public static String dinh_dang(long v) {
+        return String.format("%,d", v).replace(',', '.');
+    }
+
+    public static void dem_so(javax.swing.JLabel l, long dich, int ms) {
+        Timer cu = dang_dem.remove(l);
+        if (cu != null) {
+            cu.stop();
+        }
+        if (giam_chuyen_dong || ms <= 0) {
+            l.setText(dinh_dang(dich));
+            return;
+        }
+        long bat_dau = System.currentTimeMillis();
+        Timer t = new Timer(16, null);
+        t.addActionListener(e -> {
+            double p = Math.min(1, (System.currentTimeMillis() - bat_dau) / (double) ms);
+            l.setText(dinh_dang(Math.round(dich * cham_dan(p))));
+            if (p >= 1) {
+                t.stop();
+                dang_dem.remove(l);
+            }
+        });
+        dang_dem.put(l, t);
+        l.setText("0");
+        t.start();
+    }
+
+    private static final Map<Component, Point> goc_nay = new HashMap<>();
+
+    public static void nay_ve(Component c, int dx, int dy, int ms) {
+        if (giam_chuyen_dong || c == null) {
+            return;
+        }
+        Point goc = dang_truot.containsKey(c) ? goc_nay.getOrDefault(c, c.getLocation()) : c.getLocation();
+        goc_nay.put(c, goc);
+        c.setLocation(goc.x + dx, goc.y + dy);
+        truot(c, goc.x, goc.y, ms);
+    }
+
+    private static final Map<Component, Timer> dang_gian = new HashMap<>();
+
+    public static void co_gian(Component c, int w, int h, int ms) {
+        Timer cu = dang_gian.remove(c);
+        if (cu != null) {
+            cu.stop();
+        }
+        if (giam_chuyen_dong || ms <= 0 || !c.isShowing()) {
+            c.setSize(w, h);
+            return;
+        }
+        java.awt.Dimension tu = c.getSize();
+        long bat_dau = System.currentTimeMillis();
+        Timer t = new Timer(16, null);
+        t.addActionListener(e -> {
+            double p = cham_dan(Math.min(1, (System.currentTimeMillis() - bat_dau) / (double) ms));
+            c.setSize((int) Math.round(noi_suy(tu.width, w, p)), (int) Math.round(noi_suy(tu.height, h, p)));
+            if (p >= 1) {
+                t.stop();
+                dang_gian.remove(c);
+            }
+        });
+        dang_gian.put(c, t);
+        t.start();
+    }
+
+    public static void ve_bat_ra(java.awt.Container man, Graphics g, Component nen, Component hop, double p) {
+        if (nen != null && nen.isVisible()) {
+            Graphics gn = g.create(nen.getX(), nen.getY(), nen.getWidth(), nen.getHeight());
+            nen.paint(gn);
+            gn.dispose();
+        }
+        double s = noi_suy(0.72, 1, nay(p));
+        double cx = hop.getX() + hop.getWidth() / 2.0, cy = hop.getY() + hop.getHeight() / 2.0;
+        Graphics2D gs = (Graphics2D) g.create();
+        gs.translate(cx, cy + (1 - cham_dan(p)) * 40);
+        gs.scale(s, s);
+        gs.translate(-cx, -cy);
+        for (int i = man.getComponentCount() - 1; i >= 0; i--) {
+            Component c = man.getComponent(i);
+            if (c == nen || !c.isVisible()) {
+                continue;
+            }
+            Graphics gc = gs.create(c.getX(), c.getY(), c.getWidth(), c.getHeight());
+            c.paint(gc);
+            gc.dispose();
+        }
+        gs.dispose();
+    }
+
+    private static final Map<javax.swing.JLabel, Integer> x_goc = new HashMap<>();
+    private static final Map<javax.swing.JLabel, Timer> dang_doi_mau = new HashMap<>();
+
+    public static void doi_mau(javax.swing.JLabel l, java.awt.Color dich, int ms) {
+        Timer cu = dang_doi_mau.remove(l);
+        if (cu != null) {
+            cu.stop();
+        }
+        if (giam_chuyen_dong || ms <= 0 || !l.isShowing()) {
+            l.setForeground(dich);
+            return;
+        }
+        java.awt.Color tu = l.getForeground();
+        long bat_dau = System.currentTimeMillis();
+        Timer t = new Timer(16, null);
+        t.addActionListener(e -> {
+            double p = cham_dan(Math.min(1, (System.currentTimeMillis() - bat_dau) / (double) ms));
+            l.setForeground(new java.awt.Color(
+                    (int) Math.round(noi_suy(tu.getRed(), dich.getRed(), p)),
+                    (int) Math.round(noi_suy(tu.getGreen(), dich.getGreen(), p)),
+                    (int) Math.round(noi_suy(tu.getBlue(), dich.getBlue(), p))));
+            if (p >= 1) {
+                t.stop();
+                dang_doi_mau.remove(l);
+            }
+        });
+        dang_doi_mau.put(l, t);
+        t.start();
+    }
+
+    public static void chon_dong(Component khung, int kx, int ky, javax.swing.JLabel[] muc, javax.swing.JLabel[] phim,
+            int i, int so) {
+        boolean dong = khung.isShowing() && !giam_chuyen_dong;
+        for (int k = 0; k < so; k++) {
+            java.awt.Color c1 = k == i ? theme.chu_1 : theme.chu_2;
+            if (dong) {
+                doi_mau(muc[k], c1, 180);
+            } else {
+                muc[k].setForeground(c1);
+            }
+            if (phim != null) {
+                java.awt.Color c2 = k == i ? theme.nhan_bang : theme.chu_3;
+                if (dong) {
+                    doi_mau(phim[k], c2, 180);
+                } else {
+                    phim[k].setForeground(c2);
+                }
+            }
+            int x = x_goc.computeIfAbsent(muc[k], l -> l.getX()) + (k == i ? 8 : 0);
+            truot(muc[k], x, muc[k].getY(), dong ? 160 : 0);
+        }
+        truot(khung, kx, ky, dong ? 130 : 0);
+        if (dong && khung instanceof highlight) {
+            Timer t = new Timer(110, e -> ((highlight) khung).cham());
+            t.setRepeats(false);
+            t.start();
+        }
+    }
+
     private BufferedImage man_cu;
     private long bat_dau;
     private final Timer dong_ho = new Timer(15, e -> {

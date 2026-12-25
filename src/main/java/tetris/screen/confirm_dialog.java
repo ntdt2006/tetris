@@ -4,7 +4,8 @@ import tetris.app;
 import tetris.view.theme;
 
 public class confirm_dialog extends javax.swing.JPanel {
-    private static final int y_muc_dau = 363;
+    private int y_muc_dau = 333;
+    private boolean hai_muc;
 
     public confirm_dialog() {
         initComponents();
@@ -13,8 +14,10 @@ public class confirm_dialog extends javax.swing.JPanel {
         theme.gian_chu(lbl_phim_muc_0, 1f);
         theme.gian_chu(lbl_muc_1, 1f);
         theme.gian_chu(lbl_phim_muc_1, 1f);
-        muc = new javax.swing.JLabel[]{lbl_muc_0, lbl_muc_1};
-        phim_muc = new javax.swing.JLabel[]{lbl_phim_muc_0, lbl_phim_muc_1};
+        theme.gian_chu(lbl_muc_2, 1f);
+        theme.gian_chu(lbl_phim_muc_2, 1f);
+        muc = new javax.swing.JLabel[]{lbl_muc_0, lbl_muc_1, lbl_muc_2};
+        phim_muc = new javax.swing.JLabel[]{lbl_phim_muc_0, lbl_phim_muc_1, lbl_phim_muc_2};
     }
 
     public void dat_noi_dung(String tieu_de, String dong_1, String dong_2, String muc_0, String phim_0,
@@ -26,10 +29,20 @@ public class confirm_dialog extends javax.swing.JPanel {
         lbl_phim_muc_0.setText(phim_0);
         lbl_muc_1.setText(muc_1);
         lbl_phim_muc_1.setText(phim_1);
+        if (!hai_muc) {
+            hai_muc = true;
+            lbl_muc_2.setVisible(false);
+            lbl_phim_muc_2.setVisible(false);
+            for (java.awt.Component c : getComponents()) {
+                if (c != overlay_1) c.setLocation(c.getX(), c.getY() + 30);
+            }
+            box_1.setSize(box_1.getWidth(), 487);
+            y_muc_dau += 30;
+        }
     }
 
     int so_muc() {
-        return 2;
+        return hai_muc ? 2 : 3;
     }
 
     private int chon = 0;
@@ -39,15 +52,27 @@ public class confirm_dialog extends javax.swing.JPanel {
         return chon;
     }
 
+    private double tien_do = 1;
     private float do_hien = 1f;
     private long mo_luc;
     private final javax.swing.Timer hien_dan = new javax.swing.Timer(15, e -> {
-        do_hien = (float) tetris.view.effects.cham_dan((System.currentTimeMillis() - mo_luc) / 150.0);
+        tien_do = Math.min(1, (System.currentTimeMillis() - mo_luc) / 480.0);
+        do_hien = (float) tetris.view.effects.cham_dan(Math.min(1, tien_do * 1.4));
+        if (tien_do < 1) do_hien = Math.min(do_hien, 0.999f);
         if (do_hien >= 1f) {
             ((javax.swing.Timer) e.getSource()).stop();
         }
         repaint();
     });
+
+    @Override
+    protected void paintChildren(java.awt.Graphics g) {
+        if (do_hien >= 1f) {
+            super.paintChildren(g);
+        } else {
+            tetris.view.effects.ve_bat_ra(this, g, overlay_1, box_1, tien_do);
+        }
+    }
 
     @Override
     public void paint(java.awt.Graphics g) {
@@ -68,6 +93,10 @@ public class confirm_dialog extends javax.swing.JPanel {
             mo_luc = System.currentTimeMillis();
             do_hien = 0f;
             hien_dan.restart();
+            tien_do = 0;
+            javax.swing.Timer loe = new javax.swing.Timer(480, e -> khung_chon.loe());
+            loe.setRepeats(false);
+            loe.start();
         }
     }
 
@@ -81,11 +110,7 @@ public class confirm_dialog extends javax.swing.JPanel {
 
     public void chon(int i) {
         chon = i;
-        for (int k = 0; k < muc.length; k++) {
-            muc[k].setForeground(k == i ? theme.chu_1 : theme.chu_2);
-            phim_muc[k].setForeground(k == i ? theme.nhan_bang : theme.chu_3);
-        }
-        tetris.view.effects.truot(khung_chon, khung_chon.getX(), y_muc_dau - 30 + i * 60, isShowing() ? 120 : 0);
+        tetris.view.effects.chon_dong(khung_chon, khung_chon.getX(), y_muc_dau - 30 + i * 60, muc, phim_muc, i, so_muc());
     }
 
     static {
@@ -102,6 +127,8 @@ public class confirm_dialog extends javax.swing.JPanel {
         lbl_phim_muc_0 = new javax.swing.JLabel();
         lbl_muc_1 = new javax.swing.JLabel();
         lbl_phim_muc_1 = new javax.swing.JLabel();
+        lbl_muc_2 = new javax.swing.JLabel();
+        lbl_phim_muc_2 = new javax.swing.JLabel();
         khung_chon = new tetris.view.highlight();
         box_1 = new tetris.view.box();
         overlay_1 = new tetris.view.overlay();
@@ -114,52 +141,65 @@ public class confirm_dialog extends javax.swing.JPanel {
         lbl_1.setForeground(new java.awt.Color(234, 240, 255));
         lbl_1.setText("VỀ MENU?");
         add(lbl_1);
-        lbl_1.setBounds(229, 240, 300, 47);
+        lbl_1.setBounds(229, 210, 300, 47);
 
         lbl_2.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_2.setForeground(new java.awt.Color(163, 179, 214));
         lbl_2.setText("Ván đang chơi sẽ không được lưu vào bảng xếp");
         add(lbl_2);
-        lbl_2.setBounds(229, 295, 342, 33);
+        lbl_2.setBounds(229, 265, 342, 33);
 
         lbl_3.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_3.setForeground(new java.awt.Color(163, 179, 214));
         lbl_3.setText("hạng.");
         add(lbl_3);
-        lbl_3.setBounds(229, 316, 342, 33);
+        lbl_3.setBounds(229, 286, 342, 33);
 
         lbl_muc_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 22)); // NOI18N
         lbl_muc_0.setForeground(new java.awt.Color(234, 240, 255));
         lbl_muc_0.setText("Tiếp tục chơi");
         add(lbl_muc_0);
-        lbl_muc_0.setBounds(274, 372, 220, 38);
+        lbl_muc_0.setBounds(274, 342, 220, 38);
 
         lbl_phim_muc_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_0.setForeground(new java.awt.Color(143, 211, 255));
         lbl_phim_muc_0.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_phim_muc_0.setText("ESC");
         add(lbl_phim_muc_0);
-        lbl_phim_muc_0.setBounds(453, 378, 100, 26);
+        lbl_phim_muc_0.setBounds(453, 348, 100, 26);
 
         lbl_muc_1.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 22)); // NOI18N
         lbl_muc_1.setForeground(new java.awt.Color(163, 179, 214));
-        lbl_muc_1.setText("Về menu");
+        lbl_muc_1.setText("Chơi lại");
         add(lbl_muc_1);
-        lbl_muc_1.setBounds(274, 432, 220, 38);
+        lbl_muc_1.setBounds(274, 402, 220, 38);
 
         lbl_phim_muc_1.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_1.setForeground(new java.awt.Color(110, 128, 168));
         lbl_phim_muc_1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_phim_muc_1.setText("ENTER");
+        lbl_phim_muc_1.setText("R");
         add(lbl_phim_muc_1);
-        lbl_phim_muc_1.setBounds(453, 438, 100, 26);
+        lbl_phim_muc_1.setBounds(453, 408, 100, 26);
+
+        lbl_muc_2.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 22)); // NOI18N
+        lbl_muc_2.setForeground(new java.awt.Color(163, 179, 214));
+        lbl_muc_2.setText("Về menu");
+        add(lbl_muc_2);
+        lbl_muc_2.setBounds(274, 462, 220, 38);
+
+        lbl_phim_muc_2.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_phim_muc_2.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_phim_muc_2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_phim_muc_2.setText("M");
+        add(lbl_phim_muc_2);
+        lbl_phim_muc_2.setBounds(453, 468, 100, 26);
 
         add(khung_chon);
-        khung_chon.setBounds(199, 333, 402, 116);
+        khung_chon.setBounds(199, 303, 402, 116);
 
         box_1.setName("canh_bao"); // NOI18N
         add(box_1);
-        box_1.setBounds(100, 117, 600, 487);
+        box_1.setBounds(100, 87, 600, 547);
 
         add(overlay_1);
         overlay_1.setBounds(0, 0, 800, 720);
@@ -173,6 +213,8 @@ public class confirm_dialog extends javax.swing.JPanel {
     private javax.swing.JLabel lbl_phim_muc_0;
     private javax.swing.JLabel lbl_muc_1;
     private javax.swing.JLabel lbl_phim_muc_1;
+    private javax.swing.JLabel lbl_muc_2;
+    private javax.swing.JLabel lbl_phim_muc_2;
     private tetris.view.highlight khung_chon;
     private tetris.view.box box_1;
     private tetris.view.overlay overlay_1;

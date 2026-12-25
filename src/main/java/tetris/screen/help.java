@@ -5,6 +5,9 @@ import tetris.view.theme;
 
 public class help extends javax.swing.JPanel {
     private app frame;
+    private final tetris.view.reveal hien = new tetris.view.reveal(this);
+    private final javax.swing.Timer demo = new javax.swing.Timer(1300, e -> bam_mau());
+    private int demo_i;
 
     public help() {
         initComponents();
@@ -22,6 +25,9 @@ public class help extends javax.swing.JPanel {
         theme.gian_chu(lbl_38, 1f);
         theme.gian_chu(lbl_39, 1f);
         theme.gian_chu(lbl_40, 1f);
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbl_48, lbl_49, lbl_50, lbl_51, lbl_52, lbl_53, lbl_54, lbl_55}) {
+            theme.gian_chu(l, 1f);
+        }
         theme.phim(this, "ESCAPE", () -> frame.mo_man(app.man_menu));
         theme.phim(this, "BACK_SPACE", () -> frame.mo_man(app.man_menu));
         for (String k : new String[]{"UP", "DOWN", "LEFT", "RIGHT", "Z", "SPACE", "C", "P"}) {
@@ -32,6 +38,33 @@ public class help extends javax.swing.JPanel {
     public void dat_frame(app frame) {
         this.frame = frame;
     }
+
+    public void khi_hien() {
+        hien.chay();
+        demo_i = 0;
+        demo.setInitialDelay(1100);
+        demo.restart();
+    }
+
+    private void bam_mau() {
+        if (!isShowing()) {
+            demo.stop();
+            return;
+        }
+        if (tetris.view.effects.giam_chuyen_dong()) {
+            return;
+        }
+        tetris.view.key[] ds = {phim_1, phim_2, phim_3, phim_4, phim_5, phim_6, phim_7, phim_8, phim_10};
+        ds[demo_i++ % ds.length].nhan();
+    }
+
+    @Override
+    public void paint(java.awt.Graphics g) {
+        if (!hien.ve(g, super::paint)) {
+            super.paint(g);
+        }
+    }
+
 
     static {
         theme.nap_font();
@@ -87,6 +120,16 @@ public class help extends javax.swing.JPanel {
         phim_7 = new tetris.view.key();
         lbl_39 = new javax.swing.JLabel();
         phim_8 = new tetris.view.key();
+        lbl_48 = new javax.swing.JLabel();
+        lbl_49 = new javax.swing.JLabel();
+        lbl_50 = new javax.swing.JLabel();
+        lbl_51 = new javax.swing.JLabel();
+        lbl_52 = new javax.swing.JLabel();
+        lbl_53 = new javax.swing.JLabel();
+        lbl_54 = new javax.swing.JLabel();
+        lbl_55 = new javax.swing.JLabel();
+        lbl_56 = new javax.swing.JLabel();
+        phim_10 = new tetris.view.key();
         lbl_40 = new javax.swing.JLabel();
         phim_9 = new tetris.view.key();
         lbl_41 = new javax.swing.JLabel();
@@ -178,7 +221,7 @@ public class help extends javax.swing.JPanel {
         lbl_12.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_12.setText("100");
         add(lbl_12);
-        lbl_12.setBounds(640, 123, 121, 26);
+        lbl_12.setBounds(640, 127, 121, 26);
 
         lbl_13.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_13.setForeground(new java.awt.Color(163, 179, 214));
@@ -191,7 +234,7 @@ public class help extends javax.swing.JPanel {
         lbl_14.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_14.setText("300");
         add(lbl_14);
-        lbl_14.setBounds(640, 167, 121, 26);
+        lbl_14.setBounds(640, 171, 121, 26);
 
         lbl_15.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_15.setForeground(new java.awt.Color(163, 179, 214));
@@ -204,7 +247,7 @@ public class help extends javax.swing.JPanel {
         lbl_16.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_16.setText("500");
         add(lbl_16);
-        lbl_16.setBounds(640, 211, 121, 26);
+        lbl_16.setBounds(640, 215, 121, 26);
 
         lbl_17.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_17.setForeground(new java.awt.Color(163, 179, 214));
@@ -217,7 +260,7 @@ public class help extends javax.swing.JPanel {
         lbl_18.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_18.setText("800");
         add(lbl_18);
-        lbl_18.setBounds(640, 255, 121, 26);
+        lbl_18.setBounds(640, 259, 121, 26);
 
         lbl_19.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_19.setForeground(new java.awt.Color(163, 179, 214));
@@ -230,7 +273,7 @@ public class help extends javax.swing.JPanel {
         lbl_20.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_20.setText("+50 × SỐ LẦN");
         add(lbl_20);
-        lbl_20.setBounds(640, 299, 121, 26);
+        lbl_20.setBounds(640, 303, 121, 26);
 
         lbl_21.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_21.setForeground(new java.awt.Color(163, 179, 214));
@@ -243,17 +286,17 @@ public class help extends javax.swing.JPanel {
         lbl_22.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbl_22.setText("+1 / +2 MỖI Ô");
         add(lbl_22);
-        lbl_22.setBounds(640, 343, 121, 26);
+        lbl_22.setBounds(640, 347, 121, 26);
 
         lbl_23.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_23.setForeground(new java.awt.Color(110, 128, 168));
-        lbl_23.setText("Mỗi 10 hàng lên 1 level. Khối rơi từ 0,8 giây mỗi ô (level 1) tới");
+        lbl_23.setText("Tetris liên tiếp (B2B) được × 1,5. Mỗi 10 hàng lên 1 level.");
         add(lbl_23);
-        lbl_23.setBounds(412, 385, 360, 29);
+        lbl_23.setBounds(412, 385, 348, 29);
 
         lbl_24.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_24.setForeground(new java.awt.Color(110, 128, 168));
-        lbl_24.setText("0,1 giây (level 11+).");
+        lbl_24.setText("Khối rơi 0,8 giây mỗi ô ở level 1, nhanh dần tới 0,1 giây.");
         add(lbl_24);
         lbl_24.setBounds(412, 402, 348, 29);
 
@@ -261,23 +304,23 @@ public class help extends javax.swing.JPanel {
         lbl_25.setForeground(new java.awt.Color(234, 240, 255));
         lbl_25.setText("Chừa một cột");
         add(lbl_25);
-        lbl_25.setBounds(57, 486, 200, 33);
+        lbl_25.setBounds(57, 502, 200, 33);
 
         lbl_26.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_26.setForeground(new java.awt.Color(163, 179, 214));
         lbl_26.setText("Để dành khối I xóa 4 hàng một");
         add(lbl_26);
-        lbl_26.setBounds(57, 517, 205, 29);
+        lbl_26.setBounds(57, 533, 205, 29);
 
         lbl_27.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_27.setForeground(new java.awt.Color(163, 179, 214));
-        lbl_27.setText("lúc: điểm gấp 2,7 lần xóa từng");
+        lbl_27.setText("lúc: điểm gấp đôi xóa từng hàng.");
         add(lbl_27);
-        lbl_27.setBounds(57, 534, 205, 29);
+        lbl_27.setBounds(57, 550, 205, 29);
 
         lbl_28.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_28.setForeground(new java.awt.Color(163, 179, 214));
-        lbl_28.setText("hàng.");
+        lbl_28.setText("");
         add(lbl_28);
         lbl_28.setBounds(57, 551, 205, 29);
 
@@ -354,10 +397,10 @@ public class help extends javax.swing.JPanel {
         lbl_37.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lbl_37.setText("SPACE");
         add(lbl_37);
-        lbl_37.setBounds(30, 286, 61, 26);
+        lbl_37.setBounds(38, 286, 61, 26);
 
         add(phim_6);
-        phim_6.setBounds(40, 287, 40, 26);
+        phim_6.setBounds(40, 287, 56, 26);
 
         lbl_38.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_38.setForeground(new java.awt.Color(234, 240, 255));
@@ -378,6 +421,71 @@ public class help extends javax.swing.JPanel {
 
         add(phim_8);
         phim_8.setBounds(40, 367, 40, 26);
+
+        lbl_48.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_48.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_48.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_48.setText("A  D");
+        add(lbl_48);
+        lbl_48.setBounds(318, 126, 70, 26);
+
+        lbl_49.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_49.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_49.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_49.setText("X");
+        add(lbl_49);
+        lbl_49.setBounds(318, 166, 70, 26);
+
+        lbl_50.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_50.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_50.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_50.setText("CTRL");
+        add(lbl_50);
+        lbl_50.setBounds(318, 206, 70, 26);
+
+        lbl_51.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_51.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_51.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_51.setText("S");
+        add(lbl_51);
+        lbl_51.setBounds(318, 246, 70, 26);
+
+        lbl_52.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_52.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_52.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_52.setText("W");
+        add(lbl_52);
+        lbl_52.setBounds(318, 286, 70, 26);
+
+        lbl_53.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_53.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_53.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_53.setText("SHIFT");
+        add(lbl_53);
+        lbl_53.setBounds(318, 326, 70, 26);
+
+        lbl_54.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_54.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_54.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbl_54.setText("F1");
+        add(lbl_54);
+        lbl_54.setBounds(318, 366, 70, 26);
+
+        lbl_55.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_55.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_55.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_55.setText("ESC");
+        add(lbl_55);
+        lbl_55.setBounds(30, 406, 61, 26);
+
+        add(phim_10);
+        phim_10.setBounds(40, 407, 40, 26);
+
+        lbl_56.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
+        lbl_56.setForeground(new java.awt.Color(163, 179, 214));
+        lbl_56.setText("Thoát ván (có hỏi lại)");
+        add(lbl_56);
+        lbl_56.setBounds(148, 404, 240, 33);
 
         lbl_40.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_40.setForeground(new java.awt.Color(234, 240, 255));
@@ -426,7 +534,7 @@ public class help extends javax.swing.JPanel {
 
         khoi_meo_i.setName("I@16"); // NOI18N
         add(khoi_meo_i);
-        khoi_meo_i.setBounds(57, 466, 64, 16);
+        khoi_meo_i.setBounds(57, 482, 64, 16);
 
         khoi_meo_t.setName("T@16"); // NOI18N
         add(khoi_meo_t);
@@ -494,6 +602,16 @@ public class help extends javax.swing.JPanel {
     private tetris.view.key phim_7;
     private javax.swing.JLabel lbl_39;
     private tetris.view.key phim_8;
+    private javax.swing.JLabel lbl_48;
+    private javax.swing.JLabel lbl_49;
+    private javax.swing.JLabel lbl_50;
+    private javax.swing.JLabel lbl_51;
+    private javax.swing.JLabel lbl_52;
+    private javax.swing.JLabel lbl_53;
+    private javax.swing.JLabel lbl_54;
+    private javax.swing.JLabel lbl_55;
+    private javax.swing.JLabel lbl_56;
+    private tetris.view.key phim_10;
     private javax.swing.JLabel lbl_40;
     private tetris.view.key phim_9;
     private javax.swing.JLabel lbl_41;

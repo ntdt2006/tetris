@@ -6,9 +6,25 @@ import java.awt.geom.Path2D;
 import javax.swing.JComponent;
 
 public class arrow extends JComponent {
+    private long nhan_luc = Long.MIN_VALUE / 2;
+    private final javax.swing.Timer nhip = new javax.swing.Timer(16, e -> {
+        repaint();
+        if (System.currentTimeMillis() - nhan_luc > 300) {
+            ((javax.swing.Timer) e.getSource()).stop();
+        }
+    });
+
     public arrow() {
         setOpaque(false);
         setPreferredSize(new java.awt.Dimension(5, 6));
+    }
+
+    public void nhan() {
+        if (effects.giam_chuyen_dong()) {
+            return;
+        }
+        nhan_luc = System.currentTimeMillis();
+        nhip.restart();
     }
 
     @Override
@@ -27,7 +43,11 @@ public class arrow extends JComponent {
             p.lineTo(0, h);
         }
         p.closePath();
-        g.setColor(theme.chu_3);
+        double sang = Math.max(0, 1 - (System.currentTimeMillis() - nhan_luc) / 280.0);
+        java.awt.Color a = theme.chu_3, b = theme.nhan_bang;
+        g.setColor(new java.awt.Color((int) Math.round(effects.noi_suy(a.getRed(), b.getRed(), sang)),
+                (int) Math.round(effects.noi_suy(a.getGreen(), b.getGreen(), sang)),
+                (int) Math.round(effects.noi_suy(a.getBlue(), b.getBlue(), sang))));
         g.fill(p);
         g.dispose();
     }

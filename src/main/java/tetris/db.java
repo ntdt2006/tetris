@@ -103,6 +103,45 @@ public final class db {
         }
     }
 
+    public static String[][] bang_xep_hang() {
+        if (!dung_db()) {
+            return null;
+        }
+        List<String[]> ds = new ArrayList<>();
+        java.time.LocalDate hom_nay = java.time.LocalDate.now();
+        try (Connection c = mo(); Statement st = c.createStatement();
+                ResultSet rs = st.executeQuery("select name, score, level, lines, ended_at from dbo.leaderboard order by rank")) {
+            while (rs.next()) {
+                java.sql.Timestamp t = rs.getTimestamp("ended_at");
+                String ngay = "";
+                if (t != null) {
+                    java.time.LocalDate d = t.toLocalDateTime().toLocalDate();
+                    ngay = d.equals(hom_nay) ? "hôm nay" : String.format("%02d/%02d", d.getDayOfMonth(), d.getMonthValue());
+                }
+                ds.add(new String[]{rs.getString("name"),
+                    String.format("%,d", rs.getLong("score")).replace(',', '.'),
+                    String.valueOf(rs.getInt("level")), String.valueOf(rs.getInt("lines")), ngay});
+            }
+            return ds.toArray(new String[0][]);
+        } catch (SQLException e) {
+            bao_loi(e);
+            return null;
+        }
+    }
+
+    public static boolean xoa_bang() {
+        if (!dung_db()) {
+            return false;
+        }
+        try (Connection c = mo(); Statement st = c.createStatement()) {
+            st.execute("exec dbo.sp_clear_leaderboard");
+            return true;
+        } catch (SQLException e) {
+            bao_loi(e);
+            return false;
+        }
+    }
+
     public static List<String> ip_may_nay() {
         List<String> ds = new ArrayList<>();
         try {
@@ -123,7 +162,7 @@ public final class db {
 
     public static void main(String[] args) {
         if (!dung_db()) {
-            System.out.println("=> CHƯA kết nối được. Xem lại Docker, file tetris.sql và phần THÔNG TIN KẾT NỐI trong file này.");
+            System.out.println("=> Chưa kết nối được. Xem lại Docker, file tetris.sql và phần thông tin kết nối trong file này.");
             return;
         }
         System.out.println("=> Kết nối OK: " + may_chu + ":1433, tài khoản " + tai_khoan + ".");

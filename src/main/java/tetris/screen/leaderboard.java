@@ -5,6 +5,11 @@ import tetris.view.theme;
 
 public class leaderboard extends javax.swing.JPanel {
     private app frame;
+    private final tetris.view.reveal hien = new tetris.view.reveal(this);
+    private java.awt.Point[] goc_the;
+    private final javax.swing.Timer nhay_moi = new javax.swing.Timer(520, null);
+    private javax.swing.JLabel nhan_moi;
+    private int lan_nhay;
     private final confirm_dialog hoi_xoa = new confirm_dialog();
     private Runnable khi_xoa;
     private String[][] ds_hien = new String[0][];
@@ -68,6 +73,14 @@ public class leaderboard extends javax.swing.JPanel {
         add(hoi_xoa, 0);
         hoi_xoa.setBounds(0, 0, 800, 720);
         hoi_xoa.setVisible(false);
+        goc_the = new java.awt.Point[]{the_1.getLocation(), the_2.getLocation(), the_3.getLocation()};
+        nhay_moi.addActionListener(e -> {
+            if (nhan_moi == null || lan_nhay++ >= 5 || !isShowing()) {
+                nhay_moi.stop();
+                return;
+            }
+            tetris.view.effects.nhay_mau(nhan_moi, java.awt.Color.WHITE, 480);
+        });
         dat_danh_sach(new String[0][], 0);
         theme.phim(this, "ENTER", () -> {
             if (!hoi_xoa.isVisible()) {
@@ -110,7 +123,21 @@ public class leaderboard extends javax.swing.JPanel {
         if (khi_xoa != null) {
             khi_xoa.run();
         }
-        dat_danh_sach(new String[0][], 0);
+        hien.an(() -> {
+            dat_danh_sach(new String[0][], 0);
+            hien.chay();
+        });
+    }
+
+    public void khi_hien() {
+        hien.chay();
+    }
+
+    @Override
+    public void paint(java.awt.Graphics g) {
+        if (!hien.ve(g, super::paint)) {
+            super.paint(g);
+        }
     }
 
     public void danh_dau_moi(int hang_moi) {
@@ -135,7 +162,7 @@ public class leaderboard extends javax.swing.JPanel {
                 ((javax.swing.JLabel) top[k][4]).setText(d[1]);
                 ((javax.swing.JLabel) top[k][5]).setText("Level " + d[2] + " · " + d[4]);
                 if (hang_moi == k + 1) {
-                    java.awt.Point p = top[k][0].getLocation();
+                    java.awt.Point p = goc_the[k];
                     nen_moi.setLocation(p.x + 169, p.y + 23);
                     lbl_moi.setLocation(p.x + 177, p.y + 20);
                     lbl_moi.setVisible(true);
@@ -170,6 +197,35 @@ public class leaderboard extends javax.swing.JPanel {
         for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbl_cot_0, lbl_cot_1, lbl_cot_2, lbl_cot_3, lbl_cot_4,
             lbl_cot_5, lbl_vach_tieu_de}) {
             l.setVisible(co_bang);
+        }
+        boolean dong_dong = isShowing() && !tetris.view.effects.giam_chuyen_dong() && ds.length > 0;
+        nhan_moi = null;
+        for (int k = 0; k < Math.min(3, ds.length); k++) {
+            if (hang_moi == k + 1) nhan_moi = lbl_moi;
+            if (!dong_dong) continue;
+            java.util.List<java.awt.Component> nhom = new java.util.ArrayList<>(java.util.Arrays.asList(top[k]));
+            if (hang_moi == k + 1) {
+                nhom.add(lbl_moi);
+                nhom.add(nen_moi);
+            }
+            int tre = new int[]{260, 130, 0}[k];
+            javax.swing.Timer t = new javax.swing.Timer(tre, e -> {
+                for (java.awt.Component c : nhom) tetris.view.effects.nay_ve(c, 0, 46, 460);
+            });
+            t.setRepeats(false);
+            t.start();
+            tetris.view.effects.dem_so((javax.swing.JLabel) top[k][4], Long.parseLong(ds[k][1].replaceAll("[^0-9]", "")), 900);
+        }
+        for (int k = 0; k < 7 && k + 3 < ds.length; k++) {
+            if (hang_moi == k + 4) nhan_moi = dong[k][1];
+            if (dong_dong) {
+                tetris.view.effects.dem_so(dong[k][2], Long.parseLong(ds[k + 3][1].replaceAll("[^0-9]", "")), 700);
+            }
+        }
+        if (nhan_moi != null && dong_dong) {
+            lan_nhay = 0;
+            nhay_moi.setInitialDelay(700);
+            nhay_moi.restart();
         }
         repaint();
     }

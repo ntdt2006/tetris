@@ -13,6 +13,7 @@ import tetris.view.board;
 public class test implements controller.hanh_dong {
     private static final int cot = 10, hang = 20;
     private static final String loai = "IOTSZJL";
+
     private final char[][] luoi = new char[hang][cot];
     private final List<Character> tui = new ArrayList<>();
     private final game g;
@@ -22,6 +23,7 @@ public class test implements controller.hanh_dong {
     private boolean da_giu;
     private int x, y, huong, so_hang;
     private long diem;
+
     test(game g) {
         this.g = g;
         this.b = g.gieng();
@@ -29,6 +31,7 @@ public class test implements controller.hanh_dong {
             java.util.Arrays.fill(r, '.');
         }
     }
+
     static int[][] o(char k, int huong) {
         int[][] goc;
         int kich_thuoc = 3;
@@ -51,6 +54,7 @@ public class test implements controller.hanh_dong {
         }
         return kq;
     }
+
     private char lay_tu_tui() {
         if (tui.size() < 4) {
             List<Character> moi = new ArrayList<>();
@@ -62,6 +66,7 @@ public class test implements controller.hanh_dong {
         }
         return tui.remove(0);
     }
+
     private void sinh(char k) {
         khoi = k;
         huong = 0;
@@ -79,6 +84,7 @@ public class test implements controller.hanh_dong {
         g.dat_tiep_theo(tui.size() > 0 ? tui.get(0) : 0, tui.size() > 1 ? tui.get(1) : 0, tui.size() > 2 ? tui.get(2) : 0);
         ve();
     }
+
     private void ve() {
         String[] hien = new String[hang];
         char[][] tam = new char[hang][];
@@ -213,6 +219,7 @@ public class test implements controller.hanh_dong {
             sinh(lay_tu_tui());
         });
     }
+
     private void ve_khong_khoi() {
         String[] hien = new String[hang];
         for (int r = 0; r < hang; r++) {
@@ -232,9 +239,10 @@ public class test implements controller.hanh_dong {
         g.dat_giu(giu_khoi, true);
         sinh(cu == 0 ? lay_tu_tui() : cu);
     }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            String[] chon = {"Chơi thử điều khiển", "Xem hiệu ứng"};
+            String[] chon = {"Chơi thử điều khiển", "Hiệu ứng ván chơi", "Hiệu ứng các màn"};
             int c = javax.swing.JOptionPane.showOptionDialog(null, "Chọn chế độ thử", "test",
                     javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.PLAIN_MESSAGE, null, chon, chon[0]);
             if (c < 0) {
@@ -244,11 +252,14 @@ public class test implements controller.hanh_dong {
             f.setVisible(true);
             if (c == 1) {
                 sau(800, test::xem_hieu_ung);
+            } else if (c == 2) {
+                sau(800, test::xem_cac_man);
             } else {
                 choi_thu();
             }
         });
     }
+
     private static void choi_thu() {
         test ban = new test(f.choi);
         ban.dk = new controller(ban);
@@ -266,6 +277,7 @@ public class test implements controller.hanh_dong {
             roi.start();
         });
     }
+
     private static final String[] ban_dau = {
         "..........", "..........", "..........", "..........", "..........", "..........",
         "..........", "..........", "..........", "..........", "..........", "..........",
@@ -294,6 +306,7 @@ public class test implements controller.hanh_dong {
         t.setRepeats(false);
         t.start();
     }
+
     private static void xem_hieu_ung() {
         f.mo_man(app.man_choi);
         game g = f.choi;
@@ -338,5 +351,87 @@ public class test implements controller.hanh_dong {
                 b.khi_thua(() -> sau(400, () -> g.mo_game_over(1, 8, 70, 1, 0, 6830, "")));
             });
         });
+    }
+
+    private static final String[][] bang_mau = {
+        {"thuy", "186.500", "9", "85", "hôm nay"}, {"Minh", "184.200", "9", "80", "18/12"},
+        {"ntdt", "158.500", "8", "70", "17/12"}, {"An", "133.000", "8", "74", "16/12"},
+        {"Bình", "91.500", "6", "52", "15/12"}, {"Chi", "76.000", "6", "48", "14/12"},
+        {"Dũng", "62.000", "5", "41", "13/12"}};
+
+    private static int t;
+
+    private static void bam(javax.swing.JComponent man, String phim) {
+        javax.swing.Action a = man.getActionMap().get(man.getClass().getSimpleName() + ":" + phim);
+        if (a != null) {
+            a.actionPerformed(null);
+        }
+    }
+
+    private static void roi(int ms, Runnable viec) {
+        t += ms;
+        sau(t, viec);
+    }
+
+    private static void go(String chu) {
+        for (char c : chu.toCharArray()) {
+            roi(120, () -> f.choi.game_over.go_chu(c));
+        }
+    }
+
+    private static void xem_cac_man() {
+        t = 0;
+        roi(2600, () -> bam(f.menu, "DOWN"));
+        roi(500, () -> bam(f.menu, "DOWN"));
+        roi(700, () -> bam(f.menu, "ENTER"));
+        roi(4800, () -> bam(f.huong_dan, "ESCAPE"));
+
+        roi(1800, () -> bam(f.menu, "DOWN"));
+        roi(700, () -> bam(f.menu, "ENTER"));
+        roi(1300, () -> bam(f.cai_dat, "DOWN"));
+        roi(400, () -> bam(f.cai_dat, "DOWN"));
+        roi(500, () -> bam(f.cai_dat, "RIGHT"));
+        roi(600, () -> bam(f.cai_dat, "RIGHT"));
+        roi(600, () -> bam(f.cai_dat, "DOWN"));
+        roi(400, () -> bam(f.cai_dat, "DOWN"));
+        roi(500, () -> bam(f.cai_dat, "LEFT"));
+        roi(600, () -> bam(f.cai_dat, "ESCAPE"));
+
+        roi(1800, () -> f.mo_xep_hang(2));
+        roi(900, () -> f.xep_hang.dat_danh_sach(bang_mau, 2));
+        roi(3800, () -> bam(f.xep_hang, "DELETE"));
+        roi(900, () -> bam(f.xep_hang, "DOWN"));
+        roi(700, () -> bam(f.xep_hang, "ENTER"));
+        roi(2600, () -> bam(f.xep_hang, "ESCAPE"));
+
+        roi(1500, () -> {
+            f.mo_man(app.man_choi);
+            f.choi.dat_ky_luc("1.000");
+        });
+        roi(1200, () -> f.choi.dat_diem(800L));
+        roi(900, () -> f.choi.dat_diem(1500L));
+        roi(1200, () -> f.choi.dat_chuoi(1, false));
+        roi(700, () -> f.choi.dat_chuoi(2, true));
+        roi(1000, () -> bam(f.choi, "P"));
+        roi(900, () -> bam(f.choi, "DOWN"));
+        roi(400, () -> bam(f.choi, "DOWN"));
+        roi(700, () -> bam(f.choi, "P"));
+        roi(700, () -> bam(f.choi, "ESCAPE"));
+        roi(900, () -> bam(f.choi, "DOWN"));
+        roi(400, () -> bam(f.choi, "DOWN"));
+        roi(700, () -> bam(f.choi, "ESCAPE"));
+        roi(700, () -> {
+            f.choi.dong_hop();
+            f.choi.mo_game_over(3, 8, 70, 2, 0, 0, "");
+        });
+        roi(1600, () -> bam(f.choi, "ENTER"));
+        roi(400, () -> { });
+        go("nhom16_tetris");
+        roi(900, () -> bam(f.choi, "BACK_SPACE"));
+        roi(1500, () -> bam(f.choi, "ESCAPE"));
+
+        roi(2600, () -> bam(f.menu, "ESCAPE"));
+        roi(1000, () -> bam(f.menu, "DOWN"));
+        roi(900, () -> bam(f.menu, "ESCAPE"));
     }
 }

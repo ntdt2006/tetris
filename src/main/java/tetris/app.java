@@ -21,6 +21,7 @@ public class app extends javax.swing.JFrame {
 
     private javax.swing.JComponent man_dang_hien;
     private String man_hien_tai = man_menu, man_truoc = man_menu;
+    private int hang_moi = 0;
 
     public app() {
         initComponents();
@@ -29,6 +30,10 @@ public class app extends javax.swing.JFrame {
         xep_hang.dat_frame(this);
         huong_dan.dat_frame(this);
         cai_dat.dat_frame(this);
+        xep_hang.khi_xoa(() -> new Thread(() -> {
+            db.xoa_bang();
+            nap_ky_luc();
+        }, "xoa_bang").start());
         getContentPane().add(menu, man_menu);
         getContentPane().add(choi, man_choi);
         getContentPane().add(xep_hang, man_xep_hang);
@@ -39,6 +44,7 @@ public class app extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         man_dang_hien = menu;
         ap_dung_cai_dat();
+        menu.khi_hien();
         nap_ky_luc();
     }
 
@@ -62,6 +68,15 @@ public class app extends javax.swing.JFrame {
         }, "nap_ky_luc").start();
     }
 
+    public void nap_xep_hang() {
+        int hang = hang_moi;
+        hang_moi = 0;
+        new Thread(() -> {
+            String[][] ds = db.bang_xep_hang();
+            java.awt.EventQueue.invokeLater(() -> xep_hang.dat_danh_sach(ds == null ? new String[0][] : ds, hang));
+        }, "nap_xep_hang").start();
+    }
+
     private javax.swing.JComponent man(String ten) {
         switch (ten) {
             case man_choi: return choi;
@@ -75,9 +90,11 @@ public class app extends javax.swing.JFrame {
     public void mo_man(String ten) {
         boolean tu_cai_dat_ve_choi = man_hien_tai.equals(man_cai_dat) && ten.equals(man_choi);
         switch (ten) {
-            case man_menu: nap_ky_luc(); break;
+            case man_menu: menu.khi_hien(); nap_ky_luc(); break;
             case man_choi: if (!tu_cai_dat_ve_choi) choi.bat_dau(); break;
             case man_cai_dat: cai_dat.khi_hien(); break;
+            case man_xep_hang: xep_hang.khi_hien(); nap_xep_hang(); break;
+            case man_huong_dan: huong_dan.khi_hien(); break;
             default: break;
         }
         hieu_ung.mo_cheo(man_dang_hien);
@@ -93,7 +110,7 @@ public class app extends javax.swing.JFrame {
     }
 
     public void mo_xep_hang(int hang_moi) {
-        xep_hang.danh_dau_moi(hang_moi);
+        this.hang_moi = hang_moi;
         mo_man(man_xep_hang);
     }
 
