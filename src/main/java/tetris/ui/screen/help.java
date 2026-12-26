@@ -7,8 +7,6 @@ import tetris.ui.theme.theme;
  */
 public class help extends javax.swing.JPanel {
     private final tetris.ui.animation.reveal hien = new tetris.ui.animation.reveal(this);
-    private final javax.swing.Timer demo = new javax.swing.Timer(1300, e -> bam_mau());
-    private int demo_i;
 
     public help() {
         initComponents();
@@ -33,21 +31,6 @@ public class help extends javax.swing.JPanel {
 
     public void khi_hien() {
         hien.chay();
-        demo_i = 0;
-        demo.setInitialDelay(1100);
-        demo.restart();
-    }
-
-    private void bam_mau() {
-        if (!isShowing()) {
-            demo.stop();
-            return;
-        }
-        if (tetris.ui.animation.effects.giam_chuyen_dong()) {
-            return;
-        }
-        tetris.ui.component.key[] ds = {phim_1, phim_2, phim_3, phim_4, phim_5, phim_6, phim_7, phim_8, phim_10};
-        ds[demo_i++ % ds.length].nhan();
     }
 
     @Override
