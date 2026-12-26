@@ -5,31 +5,30 @@ import java.util.Collections;
 import java.util.List;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import tetris.logic.controller;
-import tetris.logic.va_cham;
-import tetris.screen.game;
-import tetris.view.board;
+import tetris.core.rule.loop;
+import tetris.core.rule.va_cham;
+import tetris.ui.screen.game;
+import tetris.ui.component.board;
 
-public class test implements controller.hanh_dong {
+/**
+ * Chạy thử (chỉ để kiểm tra, không nằm trong game): mở game với 3 chế độ —
+ * chơi thử điều khiển, xem hiệu ứng ván chơi, xem hiệu ứng các màn.
+ * Có bàn chơi tạm (thay M02) và bảng điểm tạm (thay M05) để chạy thử M04 khi chưa có 2 module đó.
+ * Dữ liệu mẫu chỉ được đặt trong file này.
+ */
+public class test implements loop.ban_choi {
     private static final int cot = 10, hang = 20;
     private static final String loai = "IOTSZJL";
 
     private final char[][] luoi = new char[hang][cot];
     private final List<Character> tui = new ArrayList<>();
-    private final game g;
     private final board b;
-    private controller dk;
     private char khoi, giu_khoi;
-    private boolean da_giu;
-    private int x, y, huong, so_hang;
-    private long diem;
+    private int x, y, huong;
 
     test(game g) {
-        this.g = g;
         this.b = g.gieng();
-        for (char[] r : luoi) {
-            java.util.Arrays.fill(r, '.');
-        }
+        lam_moi();
     }
 
     static int[][] o(char k, int huong) {
@@ -55,8 +54,8 @@ public class test implements controller.hanh_dong {
         return kq;
     }
 
-    private char lay_tu_tui() {
-        if (tui.size() < 4) {
+    private void bo_sung_tui() {
+        while (tui.size() < 4) {
             List<Character> moi = new ArrayList<>();
             for (char c : loai.toCharArray()) {
                 moi.add(c);
@@ -64,25 +63,20 @@ public class test implements controller.hanh_dong {
             Collections.shuffle(moi);
             tui.addAll(moi);
         }
-        return tui.remove(0);
     }
 
-    private void sinh(char k) {
+    private boolean sinh(char k) {
         khoi = k;
         huong = 0;
         x = 3;
         y = k == 'I' ? -1 : 0;
         if (!va_cham.dat_duoc(luoi, o(khoi, huong), x, y)) {
-            for (char[] r : luoi) {
-                java.util.Arrays.fill(r, '.');
-            }
-            diem = 0;
-            so_hang = 0;
-            g.dat_diem(0L);
-            g.dat_hang(0);
+            khoi = 0;
+            ve();
+            return false;
         }
-        g.dat_tiep_theo(tui.size() > 0 ? tui.get(0) : 0, tui.size() > 1 ? tui.get(1) : 0, tui.size() > 2 ? tui.get(2) : 0);
         ve();
+        return true;
     }
 
     private void ve() {
@@ -91,21 +85,51 @@ public class test implements controller.hanh_dong {
         for (int r = 0; r < hang; r++) {
             tam[r] = luoi[r].clone();
         }
-        int yb = va_cham.y_tha_thang(luoi, o(khoi, huong), x, y);
-        for (int[] c : o(khoi, huong)) {
-            if (yb + c[1] >= 0 && tam[yb + c[1]][x + c[0]] == '.') {
-                tam[yb + c[1]][x + c[0]] = 'g';
+        if (khoi != 0) {
+            int yb = va_cham.y_tha_thang(luoi, o(khoi, huong), x, y);
+            for (int[] c : o(khoi, huong)) {
+                if (yb + c[1] >= 0 && tam[yb + c[1]][x + c[0]] == '.') {
+                    tam[yb + c[1]][x + c[0]] = 'g';
+                }
             }
-        }
-        for (int[] c : o(khoi, huong)) {
-            if (y + c[1] >= 0) {
-                tam[y + c[1]][x + c[0]] = khoi;
+            for (int[] c : o(khoi, huong)) {
+                if (y + c[1] >= 0) {
+                    tam[y + c[1]][x + c[0]] = khoi;
+                }
             }
         }
         for (int r = 0; r < hang; r++) {
             hien[r] = new String(tam[r]);
         }
         b.dat_luoi(hien);
+    }
+
+    @Override
+    public void lam_moi() {
+        for (char[] r : luoi) {
+            java.util.Arrays.fill(r, '.');
+        }
+        tui.clear();
+        khoi = 0;
+        giu_khoi = 0;
+        ve();
+    }
+
+    @Override
+    public boolean sinh_khoi() {
+        bo_sung_tui();
+        return sinh(tui.remove(0));
+    }
+
+    @Override
+    public char khoi_giu() {
+        return giu_khoi;
+    }
+
+    @Override
+    public char[] tiep_theo() {
+        bo_sung_tui();
+        return new char[]{tui.get(0), tui.get(1), tui.get(2)};
     }
 
     @Override
@@ -125,7 +149,7 @@ public class test implements controller.hanh_dong {
 
     @Override
     public boolean di_chuyen(int dx, int dy) {
-        if (!va_cham.dat_duoc(luoi, o(khoi, huong), x + dx, y + dy)) {
+        if (khoi == 0 || !va_cham.dat_duoc(luoi, o(khoi, huong), x + dx, y + dy)) {
             return false;
         }
         x += dx;
@@ -136,7 +160,7 @@ public class test implements controller.hanh_dong {
 
     @Override
     public boolean xoay(int huong_moi, int dx, int dy) {
-        if (!va_cham.dat_duoc(luoi, o(khoi, huong_moi), x + dx, y + dy)) {
+        if (khoi == 0 || !va_cham.dat_duoc(luoi, o(khoi, huong_moi), x + dx, y + dy)) {
             return false;
         }
         huong = huong_moi;
@@ -148,7 +172,7 @@ public class test implements controller.hanh_dong {
 
     @Override
     public boolean cham_day() {
-        return va_cham.cham_day(luoi, o(khoi, huong), x, y);
+        return khoi == 0 || va_cham.cham_day(luoi, o(khoi, huong), x, y);
     }
 
     @Override
@@ -165,18 +189,6 @@ public class test implements controller.hanh_dong {
     }
 
     @Override
-    public void khi_tha_thang(int so_o) {
-        diem += 2L * so_o;
-        g.dat_diem(diem);
-    }
-
-    @Override
-    public void khi_roi_nhanh(int so_o) {
-        diem += so_o;
-        g.dat_diem(diem);
-    }
-
-    @Override
     public void khoa() {
         int[][] cac_o = new int[4][];
         int k = 0;
@@ -186,19 +198,23 @@ public class test implements controller.hanh_dong {
             }
             cac_o[k++] = new int[]{y + c[1], x + c[0]};
         }
+        khoi = 0;
         b.sang_o(cac_o);
+        ve();
+    }
+
+    @Override
+    public void xoa_hang(java.util.function.IntConsumer xong) {
         List<Integer> day = new ArrayList<>();
         for (int r = 0; r < hang; r++) {
             if (new String(luoi[r]).indexOf('.') < 0) {
                 day.add(r);
             }
         }
-        da_giu = false;
         if (day.isEmpty()) {
-            sinh(lay_tu_tui());
+            xong.accept(0);
             return;
         }
-        ve_khong_khoi();
         b.nhay_hang(day.stream().mapToInt(Integer::intValue).toArray(), () -> {
             for (int r : day) {
                 for (int rr = r; rr > 0; rr--) {
@@ -206,38 +222,110 @@ public class test implements controller.hanh_dong {
                 }
                 java.util.Arrays.fill(luoi[0], '.');
             }
-            so_hang += day.size();
-            long them = new long[]{0, 100, 300, 500, 800}[day.size()];
-            diem += them;
-            g.dat_diem(diem);
-            g.dat_hang(so_hang);
             String[] ten = {"", "SINGLE", "DOUBLE", "TRIPLE", "TETRIS!"};
-            b.them_chu(ten[day.size()], "+" + game.dinh_dang(them));
+            b.them_chu(ten[day.size()], null);
             if (day.size() == 4) {
                 b.tetris();
             }
-            sinh(lay_tu_tui());
+            ve();
+            xong.accept(day.size());
         });
-    }
-
-    private void ve_khong_khoi() {
-        String[] hien = new String[hang];
-        for (int r = 0; r < hang; r++) {
-            hien[r] = new String(luoi[r]);
-        }
-        b.dat_luoi(hien);
     }
 
     @Override
     public void giu() {
-        if (da_giu) {
-            return;
-        }
-        da_giu = true;
         char cu = giu_khoi;
         giu_khoi = khoi;
-        g.dat_giu(giu_khoi, true);
-        sinh(cu == 0 ? lay_tu_tui() : cu);
+        if (cu == 0) {
+            sinh_khoi();
+        } else {
+            sinh(cu);
+        }
+    }
+
+    static class diem_tam implements loop.bang_diem {
+        private long diem;
+        private int level_dau = 1, hang_da_xoa, so_tetris, combo = -1;
+        private boolean b2b;
+
+        @Override
+        public void lam_moi(int level_dau) {
+            this.level_dau = level_dau;
+            diem = 0;
+            hang_da_xoa = 0;
+            so_tetris = 0;
+            combo = -1;
+            b2b = false;
+        }
+
+        @Override
+        public void khi_xoa_hang(int so_hang) {
+            if (so_hang == 0) {
+                combo = -1;
+                return;
+            }
+            combo++;
+            long co_ban = new long[]{0, 100, 300, 500, 800}[so_hang] * level();
+            if (so_hang == 4 && b2b) {
+                co_ban = co_ban * 3 / 2;
+            }
+            b2b = so_hang == 4;
+            if (so_hang == 4) {
+                so_tetris++;
+            }
+            diem += co_ban + 50L * Math.max(0, combo) * level();
+            hang_da_xoa += so_hang;
+        }
+
+        @Override
+        public void khi_roi_nhanh(int so_o) {
+            diem += so_o;
+        }
+
+        @Override
+        public void khi_tha_thang(int so_o) {
+            diem += 2L * so_o;
+        }
+
+        @Override
+        public long diem() {
+            return diem;
+        }
+
+        @Override
+        public int level() {
+            return level_dau + hang_da_xoa / 10;
+        }
+
+        @Override
+        public int hang() {
+            return hang_da_xoa;
+        }
+
+        @Override
+        public int con_thieu() {
+            return 10 - hang_da_xoa % 10;
+        }
+
+        @Override
+        public int so_tetris() {
+            return so_tetris;
+        }
+
+        @Override
+        public int combo() {
+            return Math.max(0, combo);
+        }
+
+        @Override
+        public boolean b2b() {
+            return b2b;
+        }
+
+        @Override
+        public int toc_do_ms() {
+            return Math.max(100, 800 - 70 * (level() - 1));
+        }
     }
 
     public static void main(String[] args) {
@@ -261,21 +349,9 @@ public class test implements controller.hanh_dong {
     }
 
     private static void choi_thu() {
-        test ban = new test(f.choi);
-        ban.dk = new controller(ban);
-        f.choi.gan_dieu_khien(ban.dk);
-        f.ap_dung_cai_dat();
-        Timer roi = new Timer(800, e -> {
-            if (f.choi.isShowing() && !f.choi.co_hop() && !ban.b.dang_chay_hieu_ung()) {
-                ban.di_chuyen(0, 1);
-            }
-        });
-        sau(600, () -> {
-            f.mo_man(app.man_choi);
-            ban.sinh(ban.lay_tu_tui());
-            ban.dk.bat_dau();
-            roi.start();
-        });
+        f.dk.choi.van.dat_ban_choi(new test(f.choi));
+        f.dk.choi.van.dat_bang_diem(new diem_tam());
+        sau(600, () -> f.dk.mo_man(app.man_choi));
     }
 
     private static final String[] ban_dau = {
@@ -308,7 +384,7 @@ public class test implements controller.hanh_dong {
     }
 
     private static void xem_hieu_ung() {
-        f.mo_man(app.man_choi);
+        f.dk.mo_man(app.man_choi);
         game g = f.choi;
         board b = g.gieng();
         g.dat_ky_luc("184.200");
@@ -397,7 +473,7 @@ public class test implements controller.hanh_dong {
         roi(500, () -> bam(f.cai_dat, "LEFT"));
         roi(600, () -> bam(f.cai_dat, "ESCAPE"));
 
-        roi(1800, () -> f.mo_xep_hang(2));
+        roi(1800, () -> f.dk.mo_xep_hang(2));
         roi(900, () -> f.xep_hang.dat_danh_sach(bang_mau, 2));
         roi(3800, () -> bam(f.xep_hang, "DELETE"));
         roi(900, () -> bam(f.xep_hang, "DOWN"));
@@ -405,7 +481,7 @@ public class test implements controller.hanh_dong {
         roi(2600, () -> bam(f.xep_hang, "ESCAPE"));
 
         roi(1500, () -> {
-            f.mo_man(app.man_choi);
+            f.dk.mo_man(app.man_choi);
             f.choi.dat_ky_luc("1.000");
         });
         roi(1200, () -> f.choi.dat_diem(800L));

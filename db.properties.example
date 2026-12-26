@@ -1,0 +1,20 @@
+# Bật hoặc tắt cơ sở dữ liệu. false: vẫn chơi được nhưng không lưu điểm.
+dung_sql_server=true
+
+# Địa chỉ máy chủ, cổng và tên cơ sở dữ liệu.
+#  Kết nối cùng mạng LAN:
+may_chu=<IP>
+cong=1433
+ten_db=tetris
+dang_nhap_windows=false
+tai_khoan=nhom16
+mat_khau=tetris@2026
+
+# Kiểu đăng nhập.
+#   false: tài khoản SQL Server, điền tai_khoan và mat_khau bên dưới.
+#   true:  tài khoản Windows, cần file auth DLL
+dang_nhap_windows=false
+
+# Tài khoản SQL Server.
+tai_khoan=sa
+mat_khau=
