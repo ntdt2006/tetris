@@ -1,0 +1,18 @@
+Hiệu ứng retro cho game xếp khối Java
+
+Nguồn gốc: 512 Sound Effects (8-bit style), Juhani Junkala (SubspaceAudio).
+https://opengameart.org/content/512-sound-effects-8-bit-style
+Giấy phép CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Các mẫu được chọn, cân mức âm lượng và đổi tên theo thao tác trong game.
+Định dạng WAV PCM 16 bit, mono, 44,1 kHz.
+
+Maven đóng gói các tệp trong thư mục này vào đường dẫn /sfx/ trên classpath.
+Ví dụ đường dẫn khi nạp bằng Class.getResource: /sfx/move.wav
+
+move.wav — Dịch khối sang trái hoặc phải thành công (sfx_sounds_Blip4.wav)
+rotate.wav — Xoay khối thành công (sfx_sounds_button6.wav)
+hard_drop.wav — Thả khối thẳng xuống (sfx_sounds_impact5.wav)
+lock.wav — Khối chạm đáy và được khóa (sfx_sounds_impact4.wav)
+line_clear.wav — Xóa ít nhất một hàng (sfx_coin_double1.wav)
+level_up.wav — Lên cấp (sfx_sounds_powerup3.wav)
+game_over.wav — Kết thúc ván (sfx_sounds_error13.wav)
