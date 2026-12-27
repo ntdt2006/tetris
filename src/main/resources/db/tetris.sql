@@ -212,3 +212,17 @@ group by d.id, d.name
 order by d.id;
 -- cài đặt
 select * from dbo.setting order by name;
+-- 7. tài khoản db
+use master;
+go
+if not exists (select 1 from sys.server_principals where name = 'nhom16')
+    create login nhom16 with password = 'tetris@2026', default_database = tetris, check_policy = off;
+go
+use tetris;
+go
+if not exists (select 1 from sys.database_principals where name = 'nhom16')
+    create user nhom16 for login nhom16;
+alter role db_datareader add member nhom16;
+alter role db_datawriter add member nhom16;
+grant execute to nhom16;
+go
