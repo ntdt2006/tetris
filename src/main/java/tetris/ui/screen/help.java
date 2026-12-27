@@ -4,6 +4,7 @@ import tetris.ui.theme.theme;
 
 /**
  * M01 - Màn Hướng dẫn: phím điều khiển, cách tính điểm, mẹo. Giao diện sửa trong help.form.
+ * hien_phim(keymap): hiện đúng phím người chơi đã chọn ở màn Thiết lập bàn phím.
  */
 public class help extends javax.swing.JPanel {
     private final tetris.ui.animation.reveal hien = new tetris.ui.animation.reveal(this);
@@ -24,13 +25,48 @@ public class help extends javax.swing.JPanel {
         theme.gian_chu(lbl_38, 1f);
         theme.gian_chu(lbl_39, 1f);
         theme.gian_chu(lbl_40, 1f);
-        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbl_48, lbl_49, lbl_50, lbl_51, lbl_52, lbl_53, lbl_54, lbl_55}) {
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbl_48, lbl_49, lbl_50, lbl_51, lbl_52, lbl_53, lbl_54, lbl_55,
+            lbl_57, lbl_58, lbl_59, lbl_60, lbl_61}) {
             theme.gian_chu(l, 1f);
         }
     }
 
     public void khi_hien() {
         hien.chay();
+    }
+
+    public void hien_phim(tetris.core.model.keymap k) {
+        String[][] p = k.phim;
+        int x = dat_phim(phim_1, lbl_57, p[0][0], 40);
+        dat_phim(phim_2, lbl_58, p[1][0], x + 4);
+        lbl_48.setText(phu(p[0][1]) + "  " + phu(p[1][1]));
+        dat_phim(phim_3, lbl_59, p[2][0], 40);
+        lbl_49.setText(phu(p[2][1]));
+        dat_phim(phim_4, lbl_36, p[3][0], 40);
+        lbl_50.setText(phu(p[3][1]));
+        dat_phim(phim_5, lbl_60, p[4][0], 40);
+        lbl_51.setText(phu(p[4][1]));
+        dat_phim(phim_6, lbl_37, p[5][0], 40);
+        lbl_52.setText(phu(p[5][1]));
+        dat_phim(phim_7, lbl_38, p[6][0], 40);
+        lbl_53.setText(phu(p[6][1]));
+        lbl_30.setText("Cất khối khó đặt bằng " + tetris.ui.component.key.chu(p[6][0]) + ", lấy ra");
+        repaint();
+    }
+
+    private static String phu(String phim) {
+        return phim.isEmpty() ? "" : tetris.ui.component.key.chu(phim);
+    }
+
+    private int dat_phim(tetris.ui.component.key k, javax.swing.JLabel l, String phim, int x) {
+        tetris.ui.component.key.hien_phim(k, l, phim);
+        int w = 40;
+        if (!l.getText().isEmpty()) {
+            w = Math.max(40, l.getFontMetrics(l.getFont()).stringWidth(l.getText()) + 18);
+        }
+        k.setBounds(x, k.getY(), w, k.getHeight());
+        l.setBounds(x - 10, l.getY(), w + 20, l.getHeight());
+        return x + w;
     }
 
     @Override
@@ -83,11 +119,15 @@ public class help extends javax.swing.JPanel {
         lbl_33 = new javax.swing.JLabel();
         lbl_34 = new javax.swing.JLabel();
         lbl_35 = new javax.swing.JLabel();
+        lbl_57 = new javax.swing.JLabel();
         phim_1 = new tetris.ui.component.key();
+        lbl_58 = new javax.swing.JLabel();
         phim_2 = new tetris.ui.component.key();
+        lbl_59 = new javax.swing.JLabel();
         phim_3 = new tetris.ui.component.key();
         lbl_36 = new javax.swing.JLabel();
         phim_4 = new tetris.ui.component.key();
+        lbl_60 = new javax.swing.JLabel();
         phim_5 = new tetris.ui.component.key();
         lbl_37 = new javax.swing.JLabel();
         phim_6 = new tetris.ui.component.key();
@@ -106,6 +146,9 @@ public class help extends javax.swing.JPanel {
         lbl_56 = new javax.swing.JLabel();
         phim_10 = new tetris.ui.component.key();
         lbl_40 = new javax.swing.JLabel();
+        lbl_61 = new javax.swing.JLabel();
+        phim_11 = new tetris.ui.component.key();
+        lbl_62 = new javax.swing.JLabel();
         phim_9 = new tetris.ui.component.key();
         lbl_41 = new javax.swing.JLabel();
         lbl_42 = new javax.swing.JLabel();
@@ -341,13 +384,34 @@ public class help extends javax.swing.JPanel {
         add(lbl_35);
         lbl_35.setBounds(711, 665, 70, 29);
 
+        lbl_57.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_57.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_57.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_57.setText(" ");
+        add(lbl_57);
+        lbl_57.setBounds(30, 126, 61, 26);
+
         phim_1.setName("trai"); // NOI18N
         add(phim_1);
         phim_1.setBounds(40, 127, 40, 26);
 
+        lbl_58.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_58.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_58.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_58.setText(" ");
+        add(lbl_58);
+        lbl_58.setBounds(74, 126, 61, 26);
+
         phim_2.setName("phai"); // NOI18N
         add(phim_2);
         phim_2.setBounds(84, 127, 40, 26);
+
+        lbl_59.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_59.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_59.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_59.setText(" ");
+        add(lbl_59);
+        lbl_59.setBounds(30, 166, 61, 26);
 
         phim_3.setName("len"); // NOI18N
         add(phim_3);
@@ -362,6 +426,13 @@ public class help extends javax.swing.JPanel {
 
         add(phim_4);
         phim_4.setBounds(40, 207, 40, 26);
+
+        lbl_60.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_60.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_60.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_60.setText(" ");
+        add(lbl_60);
+        lbl_60.setBounds(30, 246, 61, 26);
 
         phim_5.setName("xuong"); // NOI18N
         add(phim_5);
@@ -458,7 +529,7 @@ public class help extends javax.swing.JPanel {
 
         lbl_56.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 14)); // NOI18N
         lbl_56.setForeground(new java.awt.Color(163, 179, 214));
-        lbl_56.setText("Thoát ván (có hỏi lại)");
+        lbl_56.setText("Tạm dừng · Về menu");
         add(lbl_56);
         lbl_56.setBounds(148, 404, 240, 33);
 
@@ -468,6 +539,22 @@ public class help extends javax.swing.JPanel {
         lbl_40.setText("ESC");
         add(lbl_40);
         lbl_40.setBounds(655, 665, 61, 26);
+
+        lbl_61.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_61.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_61.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_61.setText("N");
+        add(lbl_61);
+        lbl_61.setBounds(530, 665, 61, 26);
+
+        add(phim_11);
+        phim_11.setBounds(540, 666, 40, 26);
+
+        lbl_62.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
+        lbl_62.setForeground(new java.awt.Color(110, 128, 168));
+        lbl_62.setText("Tắt tiếng");
+        add(lbl_62);
+        lbl_62.setBounds(586, 665, 70, 29);
 
         add(phim_9);
         phim_9.setBounds(665, 666, 40, 26);
@@ -565,11 +652,15 @@ public class help extends javax.swing.JPanel {
     private javax.swing.JLabel lbl_33;
     private javax.swing.JLabel lbl_34;
     private javax.swing.JLabel lbl_35;
+    private javax.swing.JLabel lbl_57;
     private tetris.ui.component.key phim_1;
+    private javax.swing.JLabel lbl_58;
     private tetris.ui.component.key phim_2;
+    private javax.swing.JLabel lbl_59;
     private tetris.ui.component.key phim_3;
     private javax.swing.JLabel lbl_36;
     private tetris.ui.component.key phim_4;
+    private javax.swing.JLabel lbl_60;
     private tetris.ui.component.key phim_5;
     private javax.swing.JLabel lbl_37;
     private tetris.ui.component.key phim_6;
@@ -588,6 +679,9 @@ public class help extends javax.swing.JPanel {
     private javax.swing.JLabel lbl_56;
     private tetris.ui.component.key phim_10;
     private javax.swing.JLabel lbl_40;
+    private javax.swing.JLabel lbl_61;
+    private tetris.ui.component.key phim_11;
+    private javax.swing.JLabel lbl_62;
     private tetris.ui.component.key phim_9;
     private javax.swing.JLabel lbl_41;
     private javax.swing.JLabel lbl_42;

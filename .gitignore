@@ -2,8 +2,11 @@ target/
 nbproject/private/
 nb-configuration.xml
 *.class
+*.log
+*.dll
 highscores.txt
 config.properties
-.DS_Store
-.DS_Store
 db.properties
+.DS_Store
+.vscode/
+.idea/

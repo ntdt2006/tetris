@@ -13,6 +13,7 @@ import javax.swing.JComponent;
 /**
  * Biểu tượng phím (ESC, ENTER, …).
  * key.nhan(man, ten): làm sáng phím có tên ten trên một màn.
+ * chu(phim): chữ hiện cho một phím (CONTROL → CTRL, LEFT → ←). hien_phim(o, nhan, phim): vẽ phím lên một ô.
  */
 public class key extends JComponent {
     public static final int sang_ms = 220;
@@ -28,6 +29,56 @@ public class key extends JComponent {
     public key() {
         setOpaque(false);
         setPreferredSize(new java.awt.Dimension(40, 26));
+    }
+
+    public static String chu(String p) {
+        switch (p) {
+            case "": return "—";
+            case "LEFT": return "←";
+            case "RIGHT": return "→";
+            case "UP": return "↑";
+            case "DOWN": return "↓";
+            case "CONTROL": return "CTRL";
+            case "ESCAPE": return "ESC";
+            case "BACK_SPACE": return "⌫";
+            case "META": return "CMD";
+            case "CAPS_LOCK": return "CAPS";
+            case "PAGE_UP": return "PG UP";
+            case "PAGE_DOWN": return "PG DN";
+            case "DELETE": return "DEL";
+            case "INSERT": return "INS";
+            case "SEMICOLON": return ";";
+            case "COMMA": return ",";
+            case "PERIOD": return ".";
+            case "SLASH": return "/";
+            case "BACK_SLASH": return "\\";
+            case "OPEN_BRACKET": return "[";
+            case "CLOSE_BRACKET": return "]";
+            case "QUOTE": return "'";
+            case "MINUS": return "-";
+            case "EQUALS": return "=";
+            case "BACK_QUOTE": return "`";
+            default:
+                if (p.startsWith("NUMPAD")) return "NUM " + p.substring(6);
+                return p.replace('_', ' ');
+        }
+    }
+
+    public static String mui_ten(String p) {
+        switch (p) {
+            case "LEFT": return "trai";
+            case "RIGHT": return "phai";
+            case "UP": return "len";
+            case "DOWN": return "xuong";
+            default: return null;
+        }
+    }
+
+    public static void hien_phim(key o, javax.swing.JLabel nhan, String phim) {
+        String mui = mui_ten(phim);
+        o.setName(mui);
+        nhan.setText(mui == null ? chu(phim) : "");
+        o.repaint();
     }
 
     public void nhan() {
