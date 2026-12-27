@@ -4,10 +4,10 @@ Năm bản WAV gốc lấy từ [Byte Lanterns Chiptune Loops của Sheetwise St
 
 | Tệp | Bản nhạc | BPM | Gợi ý sử dụng |
 | --- | --- | ---: | --- |
-| `puzzle-room.wav` | Puzzle Room | 104 | Nhạc nền khi chơi |
-| `title-screen.wav` | Title Screen | 112 | Menu chính |
-| `cave-echo.wav` | Cave Echo | 92 | Nhạc nền nhẹ, không có trống |
-| `overworld-trail.wav` | Overworld Trail | 120 | Nhạc nền nhanh hơn |
-| `boss-rush.wav` | Boss Rush | 124 | Level cao |
+| `puzzle_room.wav` | Puzzle Room | 104 | Nhạc nền khi chơi |
+| `title_screen.wav` | Title Screen | 112 | Menu chính |
+| `cave_echo.wav` | Cave Echo | 92 | Nhạc nền nhẹ, không có trống |
+| `overworld_trail.wav` | Overworld Trail | 120 | Nhạc nền nhanh hơn |
+| `boss_rush.wav` | Boss Rush | 124 | Level cao |
 
-Maven đóng gói các tệp vào `/music/` trên classpath. Ví dụ, đường dẫn của bản Puzzle Room là `/music/puzzle-room.wav`.
+Maven đóng gói các tệp vào `/music/` trên classpath. Ví dụ, đường dẫn của bản Puzzle Room là `/music/puzzle_room.wav`.

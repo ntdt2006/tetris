@@ -16,6 +16,8 @@ public class game extends javax.swing.JPanel {
 
     public game() {
         initComponents();
+        xac_nhan.dat_noi_dung("VỀ MENU?", "Ván đang chơi sẽ không được lưu", "vào bảng xếp hạng.",
+                "Quay lại", "ESC", "Về menu", "M");
         theme.gian_chu(lbl_1, 2.4f);
         theme.gian_chu(lbl_2, 2.4f);
         theme.gian_chu(lbl_3, 2.4f);
@@ -28,6 +30,7 @@ public class game extends javax.swing.JPanel {
         theme.gian_chu(lbl_b2b, 1f);
         theme.gian_chu(lbl_10, 1f);
         theme.gian_chu(lbl_11, 1f);
+        theme.gian_chu(lbl_17, 1f);
         for (javax.swing.JPanel hop : new javax.swing.JPanel[]{xac_nhan, game_over, tam_dung}) {
             add(hop, 0);
             hop.setBounds(0, 0, 800, 720);
@@ -178,6 +181,18 @@ public class game extends javax.swing.JPanel {
         tiep_cu = a;
     }
 
+    public void hien_phim_giu(String phim) {
+        tetris.ui.component.key.hien_phim(key_2, lbl_11, phim);
+        int w = 40;
+        if (!lbl_11.getText().isEmpty()) {
+            w = Math.max(40, lbl_11.getFontMetrics(lbl_11.getFont()).stringWidth(lbl_11.getText()) + 18);
+        }
+        key_2.setSize(w, key_2.getHeight());
+        lbl_11.setBounds(key_2.getX() - 10, lbl_11.getY(), w + 20, lbl_11.getHeight());
+        lbl_9.setLocation(key_2.getX() + w + 8, lbl_9.getY());
+        repaint();
+    }
+
     public void dat_ky_hieu(boolean b) {
         gieng.dat_ky_hieu(b);
         for (tetris.ui.component.piece p : new tetris.ui.component.piece[]{khoi_giu, tiep_0, tiep_1, tiep_2}) {
@@ -270,6 +285,8 @@ public class game extends javax.swing.JPanel {
         lbl_chuoi = new javax.swing.JLabel();
         lbl_combo = new javax.swing.JLabel();
         lbl_b2b = new javax.swing.JLabel();
+        lbl_17 = new javax.swing.JLabel();
+        key_3 = new tetris.ui.component.key();
         lbl_8 = new javax.swing.JLabel();
         lbl_9 = new javax.swing.JLabel();
         lbl_10 = new javax.swing.JLabel();
@@ -392,11 +409,21 @@ public class game extends javax.swing.JPanel {
         add(lbl_b2b);
         lbl_b2b.setBounds(691, 378, 35, 26);
 
+        lbl_17.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
+        lbl_17.setForeground(new java.awt.Color(234, 240, 255));
+        lbl_17.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_17.setText("ESC");
+        add(lbl_17);
+        lbl_17.setBounds(576, 603, 61, 26);
+
+        add(key_3);
+        key_3.setBounds(586, 604, 40, 26);
+
         lbl_8.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_8.setForeground(new java.awt.Color(110, 128, 168));
         lbl_8.setText("Tạm dừng");
         add(lbl_8);
-        lbl_8.setBounds(634, 603, 100, 29);
+        lbl_8.setBounds(680, 603, 100, 29);
 
         lbl_9.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
         lbl_9.setForeground(new java.awt.Color(110, 128, 168));
@@ -409,10 +436,10 @@ public class game extends javax.swing.JPanel {
         lbl_10.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lbl_10.setText("P");
         add(lbl_10);
-        lbl_10.setBounds(576, 603, 61, 26);
+        lbl_10.setBounds(622, 603, 61, 26);
 
         add(key_1);
-        key_1.setBounds(586, 604, 40, 26);
+        key_1.setBounds(632, 604, 40, 26);
 
         lbl_11.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_11.setForeground(new java.awt.Color(234, 240, 255));
@@ -504,6 +531,8 @@ public class game extends javax.swing.JPanel {
     private javax.swing.JLabel lbl_chuoi;
     private javax.swing.JLabel lbl_combo;
     private javax.swing.JLabel lbl_b2b;
+    private javax.swing.JLabel lbl_17;
+    private tetris.ui.component.key key_3;
     private javax.swing.JLabel lbl_8;
     private javax.swing.JLabel lbl_9;
     private javax.swing.JLabel lbl_10;

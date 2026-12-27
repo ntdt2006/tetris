@@ -6,11 +6,6 @@ import tetris.infrastructure.persistence.db;
 import tetris.core.model.setting;
 import tetris.ui.animation.effects;
 
-/**
- * Điều phối chung: giữ cài đặt và controller của từng màn, mở màn, quay lại.
- * mo_man(ten): gọi khi_mo() của controller tương ứng rồi chuyển màn.
- * ap_dung_cai_dat(): đưa cài đặt vào màn chơi và âm thanh. nap_ky_luc(): đọc kỷ lục từ database.
- */
 public class ctrl_app {
     public final app khung;
     public final setting cai_dat = new setting();
@@ -19,6 +14,7 @@ public class ctrl_app {
     public final ctrl_leaderboard xep_hang;
     public final ctrl_help huong_dan;
     public final ctrl_settings cai_dat_dk;
+    public final ctrl_controls phim_dk;
 
     private String man_hien_tai = app.man_menu, man_truoc = app.man_menu;
 
@@ -29,6 +25,26 @@ public class ctrl_app {
         xep_hang = new ctrl_leaderboard(khung.xep_hang, this);
         huong_dan = new ctrl_help(khung.huong_dan, this);
         cai_dat_dk = new ctrl_settings(khung.cai_dat, cai_dat, this);
+        phim_dk = new ctrl_controls(khung.phim, this);
+        for (javax.swing.JComponent man : new javax.swing.JComponent[]{khung.menu, khung.choi, khung.xep_hang,
+            khung.huong_dan, khung.cai_dat, khung.phim}) {
+            tetris.ui.theme.theme.phim(man, "N", this::tat_mo_tieng);
+        }
+    }
+
+    private void tat_mo_tieng() {
+        if (choi.dang_go_ten()) {
+            return;
+        }
+        boolean tat = !sound.dang_tat_tieng();
+        if (!tat) {
+            sound.dat_tat_tieng(false);
+            sound.phat("menu_select");
+        } else {
+            sound.phat("menu_back");
+            sound.dat_tat_tieng(true);
+        }
+        khung.bao(tat ? "Đã tắt tiếng · N để bật lại" : "Đã bật tiếng");
     }
 
     public void bat_dau() {
@@ -38,6 +54,7 @@ public class ctrl_app {
         }, "nap_am_thanh").start();
         ap_dung_cai_dat();
         menu.khi_mo();
+        sound.nhac(sound.nhac_menu);
     }
 
     public void mo_man(String ten) {
@@ -50,6 +67,11 @@ public class ctrl_app {
             case app.man_huong_dan: huong_dan.khi_mo(); break;
             default: break;
         }
+        boolean trong_van = ten.equals(app.man_choi)
+                || (ten.equals(app.man_cai_dat) && man_hien_tai.equals(app.man_choi));
+        if (!trong_van) {
+            sound.nhac(ten.equals(app.man_xep_hang) ? sound.nhac_ket_qua : sound.nhac_menu);
+        }
         khung.hien_man(ten);
         man_truoc = man_hien_tai;
         man_hien_tai = ten;
@@ -58,6 +80,16 @@ public class ctrl_app {
     public void quay_lai() {
         ap_dung_cai_dat();
         mo_man(man_truoc.equals(app.man_choi) ? app.man_choi : app.man_menu);
+    }
+
+    public void mo_phim(tetris.core.model.keymap k) {
+        phim_dk.khi_mo(k);
+        khung.hien_man(app.man_phim);
+    }
+
+    public void dong_phim() {
+        cai_dat_dk.khi_ve_tu_phim();
+        khung.hien_man(app.man_cai_dat);
     }
 
     public void mo_xep_hang(int hang_moi) {
@@ -71,7 +103,13 @@ public class ctrl_app {
         khung.choi.gieng().dat_hien_luoi(cai_dat.luoi);
         khung.choi.dat_ky_hieu(cai_dat.mu_mau);
         choi.dat_das(cai_dat.das);
+        choi.dat_arr(cai_dat.arr);
+        choi.dat_phim(cai_dat.phim);
+        khung.huong_dan.hien_phim(cai_dat.phim);
+        khung.choi.hien_phim_giu(cai_dat.phim.phim[cai_dat.phim.vi_tri_viec("giu")][0]);
+        khung.dat_toan_man_hinh(cai_dat.toan_man_hinh);
         sound.dat_am_luong(cai_dat.hieu_ung);
+        sound.dat_am_luong_nhac(cai_dat.nhac_nen);
     }
 
     public void nap_ky_luc() {

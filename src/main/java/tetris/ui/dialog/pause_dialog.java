@@ -4,7 +4,7 @@ import tetris.app;
 import tetris.ui.theme.theme;
 
 /**
- * M04 - Hộp Tạm dừng (P/F1): Tiếp tục, Chơi lại, Cài đặt, Về menu.
+ * M04 - Hộp Tạm dừng (P, F1 hoặc ESC): Tiếp tục, Chơi lại, Cài đặt, Về menu (có hỏi lại).
  * dat_so_lieu: điểm, level, thời gian lúc dừng. Giao diện sửa trong pause_dialog.form.
  */
 public class pause_dialog extends javax.swing.JPanel {
@@ -193,7 +193,7 @@ public class pause_dialog extends javax.swing.JPanel {
         lbl_phim_muc_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_0.setForeground(new java.awt.Color(143, 211, 255));
         lbl_phim_muc_0.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_phim_muc_0.setText("P");
+        lbl_phim_muc_0.setText("ESC");
         add(lbl_phim_muc_0);
         lbl_phim_muc_0.setBounds(453, 318, 100, 26);
 
@@ -232,7 +232,7 @@ public class pause_dialog extends javax.swing.JPanel {
         lbl_phim_muc_3.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_3.setForeground(new java.awt.Color(110, 128, 168));
         lbl_phim_muc_3.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_phim_muc_3.setText("ESC");
+        lbl_phim_muc_3.setText("M");
         add(lbl_phim_muc_3);
         lbl_phim_muc_3.setBounds(453, 498, 100, 26);
 

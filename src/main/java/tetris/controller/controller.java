@@ -8,14 +8,15 @@ import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
-import tetris.ui.theme.theme;
 
 /**
  * M03 - Điều khiển khối bằng bàn phím.
- * ←/→ hoặc A/D: di chuyển (có DAS, ARR). ↑/X: xoay phải, Z/Ctrl: xoay trái.
- * ↓/S: rơi nhanh. SPACE/W: thả thẳng. C/Shift: giữ khối. Có độ trễ khóa khối.
+ * Phím của 7 thao tác lấy từ core/model/keymap (đổi được ở màn Thiết lập bàn phím);
+ * mặc định ←/→ hoặc A/D di chuyển, ↑/X xoay phải, Z/Ctrl xoay trái, ↓/S rơi nhanh, SPACE/W thả thẳng, C/Shift giữ khối.
+ * Giữ phím ngang: chờ DAS rồi lặp mỗi ARR mili giây. Có độ trễ khóa khối.
  * Không biết gì về bàn chơi: mọi thao tác đi qua giao diện hanh_dong (do ctrl_game cung cấp).
- * Hàm chính: gan (gán phím cho màn), bat_dau / dung, khoi_moi, dat_das, dat_trong_luc.
+ * Hàm chính: dat_phim (gán phím cho màn), bat_dau / dung, khoi_moi, dat_das, dat_arr, dat_trong_luc.
+ * ten_phim(ma): đổi mã phím Java sang tên dùng trong keymap.
  */
 public class controller {
 
@@ -54,7 +55,9 @@ public class controller {
         }
     }
 
-    public static final int das_mac_dinh = 170, arr = 50, khoa_tre = 500, so_lan_dat_lai = 15, nhip = 10;
+    public static final int das_mac_dinh = 170, arr_mac_dinh = 50, khoa_tre = 500, so_lan_dat_lai = 15, nhip = 10;
+    private static final String[] to_hop_phim = {"", "shift ", "ctrl ", "alt ", "meta ", "shift ctrl ", "shift alt ",
+        "shift meta ", "ctrl alt ", "ctrl meta ", "alt meta "};
 
     private static final int[][][] da_tuong_jlstz = {
         {{0, 0}, {-1, 0}, {-1, 1}, {0, -2}, {-1, -2}},
@@ -71,7 +74,8 @@ public class controller {
 
     private final hanh_dong khoi;
     private BooleanSupplier cho_phep = () -> true;
-    private int das = das_mac_dinh, trong_luc = 800;
+    private int das = das_mac_dinh, arr = arr_mac_dinh, trong_luc = 800;
+    private final java.util.List<KeyStroke> da_gan = new java.util.ArrayList<>();
 
     private final Set<String> dang_giu = new HashSet<>();
     private int huong_ngang;
@@ -94,6 +98,10 @@ public class controller {
 
     public void dat_das(int ms) {
         das = Math.max(100, Math.min(300, ms));
+    }
+
+    public void dat_arr(int ms) {
+        arr = Math.max(0, Math.min(100, ms));
     }
 
     public void dat_trong_luc(int ms) {
@@ -120,27 +128,75 @@ public class controller {
         so_o_roi_nhanh = 0;
     }
 
-    public void gan(JComponent man, Set<String> phim_do_man_xu_ly) {
-        String[][] bang = {
-            {"LEFT", "trai"}, {"A", "trai"}, {"RIGHT", "phai"}, {"D", "phai"},
-            {"UP", "xoay_phai"}, {"X", "xoay_phai"}, {"Z", "xoay_trai"}, {"CONTROL", "xoay_trai"},
-            {"DOWN", "roi_nhanh"}, {"S", "roi_nhanh"}, {"SPACE", "tha_thang"}, {"W", "tha_thang"},
-            {"C", "giu"}, {"SHIFT", "giu"}};
-        for (String[] p : bang) {
-            String phim = p[0], viec = p[1];
-            if (!phim_do_man_xu_ly.contains(phim)) {
-                String ma = phim.equals("CONTROL") ? "ctrl pressed CONTROL" : phim.equals("SHIFT") ? "shift pressed SHIFT" : phim;
-                theme.phim(man, ma, () -> nhan(viec));
-            }
-            String tha = phim.equals("CONTROL") ? "released CONTROL" : phim.equals("SHIFT") ? "released SHIFT" : "released " + phim;
-            String ten = "controller:" + tha;
-            man.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(tha), ten);
-            man.getActionMap().put(ten, new AbstractAction() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    tha(viec);
+    public void dat_phim(JComponent man, tetris.core.model.keymap k, Set<String> phim_do_man_xu_ly) {
+        javax.swing.InputMap im = man.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        for (KeyStroke ks : da_gan) {
+            im.remove(ks);
+        }
+        da_gan.clear();
+        dang_giu.clear();
+        huong_ngang = 0;
+        for (int i = 0; i < tetris.core.model.keymap.viec.length; i++) {
+            String viec = tetris.core.model.keymap.viec[i];
+            for (String phim : k.phim[i]) {
+                if (phim.isEmpty()) {
+                    continue;
                 }
-            });
+                gan_mot(man, im, phim_nhan(phim), "controller:nhan:" + viec, () -> nhan(viec),
+                        phim_do_man_xu_ly.contains(phim));
+                gan_mot(man, im, phim_tha(phim), "controller:tha:" + viec, () -> tha(viec), false);
+            }
+        }
+    }
+
+    public static String ten_phim(int ma) {
+        for (java.lang.reflect.Field f : java.awt.event.KeyEvent.class.getFields()) {
+            if (f.getName().startsWith("VK_") && f.getType() == int.class) {
+                try {
+                    if (f.getInt(null) == ma) return f.getName().substring(3);
+                } catch (IllegalAccessException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String phim_nhan(String p) {
+        switch (p) {
+            case "CONTROL": return "ctrl pressed CONTROL";
+            case "SHIFT": return "shift pressed SHIFT";
+            case "ALT": return "alt pressed ALT";
+            case "META": return "meta pressed META";
+            case "ALT_GRAPH": return "altGraph pressed ALT_GRAPH";
+            default: return "pressed " + p;
+        }
+    }
+
+    private static String phim_tha(String p) {
+        return "released " + p;
+    }
+
+    private void gan_mot(JComponent man, javax.swing.InputMap im, String ma, String ten, Runnable viec, boolean bo_phim_tron) {
+        man.getActionMap().put(ten, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (man.isShowing()) {
+                    viec.run();
+                }
+            }
+        });
+        boolean co_san = ma.startsWith("ctrl pressed") || ma.startsWith("shift pressed") || ma.startsWith("alt pressed")
+                || ma.startsWith("meta pressed") || ma.startsWith("altGraph pressed");
+        for (String them : co_san ? new String[]{""} : to_hop_phim) {
+            if (bo_phim_tron && them.isEmpty()) {
+                continue;
+            }
+            KeyStroke ks = KeyStroke.getKeyStroke(them + ma);
+            if (ks != null && im.get(ks) == null) {
+                im.put(ks, ten);
+                da_gan.add(ks);
+            }
         }
     }
 

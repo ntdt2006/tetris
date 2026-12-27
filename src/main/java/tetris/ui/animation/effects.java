@@ -303,10 +303,20 @@ public class effects extends JComponent {
     }
 
     private BufferedImage man_cu;
+    private int man_x, man_y;
     private long bat_dau;
+    private String thong_bao;
+    private long thong_bao_luc;
+    private static final int thong_bao_ms = 1600;
     private final Timer dong_ho = new Timer(15, e -> {
-        if (System.currentTimeMillis() - bat_dau >= mo_cheo_ms) {
+        long bay_gio = System.currentTimeMillis();
+        if (man_cu != null && bay_gio - bat_dau >= mo_cheo_ms) {
             man_cu = null;
+        }
+        if (thong_bao != null && bay_gio - thong_bao_luc >= thong_bao_ms) {
+            thong_bao = null;
+        }
+        if (man_cu == null && thong_bao == null) {
             ((Timer) e.getSource()).stop();
             setVisible(false);
         }
@@ -325,20 +335,44 @@ public class effects extends JComponent {
         Graphics2D g = man_cu.createGraphics();
         man_hien_tai.paint(g);
         g.dispose();
+        java.awt.Point p = javax.swing.SwingUtilities.convertPoint(man_hien_tai, 0, 0, this);
+        man_x = p.x;
+        man_y = p.y;
         bat_dau = System.currentTimeMillis();
         setVisible(true);
         dong_ho.restart();
     }
 
+    public void thong_bao(String chu) {
+        thong_bao = chu;
+        thong_bao_luc = System.currentTimeMillis();
+        setVisible(true);
+        dong_ho.restart();
+        repaint();
+    }
+
     @Override
     protected void paintComponent(Graphics g0) {
-        if (man_cu == null) {
-            return;
-        }
-        double t = cham_hai_dau((System.currentTimeMillis() - bat_dau) / (double) mo_cheo_ms);
         Graphics2D g = (Graphics2D) g0.create();
-        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (1 - t)));
-        g.drawImage(man_cu, 0, 0, null);
+        if (man_cu != null) {
+            double t = cham_hai_dau((System.currentTimeMillis() - bat_dau) / (double) mo_cheo_ms);
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (1 - t)));
+            g.drawImage(man_cu, man_x, man_y, null);
+            g.setComposite(AlphaComposite.SrcOver);
+        }
+        if (thong_bao != null) {
+            double t = (System.currentTimeMillis() - thong_bao_luc) / (double) thong_bao_ms;
+            double hien = giam_chuyen_dong ? 1 : Math.min(1, Math.min(t / 0.12, (1 - t) / 0.2));
+            tetris.ui.theme.gfx.net(g);
+            java.awt.Font f = tetris.ui.theme.theme.vietnam(true, 13);
+            g.setFont(f);
+            int w = g.getFontMetrics().stringWidth(thong_bao) + 36, h = 34;
+            double x = (getWidth() - w) / 2.0;
+            double y = Math.max(0, (getHeight() - 720) / 2) + 24 - (giam_chuyen_dong ? 0 : (1 - hien) * 10);
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.max(0, hien)));
+            tetris.ui.theme.gfx.khung(g, x, y, w, h, 17, tetris.ui.theme.theme.nen_3, tetris.ui.theme.theme.nhan, 1);
+            tetris.ui.theme.gfx.chu_giua(g, thong_bao, f, tetris.ui.theme.theme.chu_1, x + w / 2.0, y + h / 2.0);
+        }
         g.dispose();
     }
 }

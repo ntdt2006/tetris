@@ -6,8 +6,9 @@ import tetris.ui.screen.settings;
 import tetris.ui.theme.theme;
 
 /**
- * M07 - Controller màn Cài đặt: ↑/↓ chọn dòng, ←/→ đổi giá trị,
- * ENTER lưu, ESC hủy thay đổi, R về mặc định. Dữ liệu nằm trong core/model/setting.
+ * M07 - Controller màn Cài đặt: ↑/↓ chọn dòng, ←/→ đổi giá trị (xem trước ngay),
+ * ENTER lưu, ESC hủy thay đổi, R về mặc định. Ở dòng Thiết lập bàn phím, ENTER hoặc → mở màn đổi phím.
+ * Dữ liệu nằm trong core/model/setting.
  */
 public class ctrl_settings {
     private final settings man;
@@ -30,6 +31,18 @@ public class ctrl_settings {
         man.khi_hien();
     }
 
+    public void khi_ve_tu_phim() {
+        dang_dong = false;
+        man.hien_gia_tri(m);
+        man.khi_hien(setting.dong_phim);
+    }
+
+    private void xem_truoc() {
+        sound.dat_am_luong(m.hieu_ung);
+        sound.dat_am_luong_nhac(m.nhac_nen);
+        dk.khung.dat_toan_man_hinh(m.toan_man_hinh);
+    }
+
     private void gan_phim() {
         theme.phim(man, "UP", () -> {
             sound.phat("menu_move");
@@ -40,16 +53,23 @@ public class ctrl_settings {
             man.chon((man.dang_chon() + 1) % setting.so_dong);
         });
         theme.phim(man, "LEFT", () -> doi(-1));
-        theme.phim(man, "RIGHT", () -> doi(1));
+        theme.phim(man, "RIGHT", () -> {
+            if (man.dang_chon() == setting.dong_phim) mo_phim();
+            else doi(1);
+        });
         theme.phim(man, "R", () -> {
             m.mac_dinh();
-            sound.dat_am_luong(m.hieu_ung);
+            xem_truoc();
             sound.phat("reset");
             man.hien_gia_tri(m);
             man.bao_mac_dinh();
         });
         theme.phim(man, "ENTER", () -> {
             if (dang_dong) return;
+            if (man.dang_chon() == setting.dong_phim) {
+                mo_phim();
+                return;
+            }
             sound.phat("menu_select");
             man.loe();
             dong_sau(160);
@@ -58,13 +78,18 @@ public class ctrl_settings {
             if (dang_dong) return;
             sound.phat("menu_back");
             boolean co_doi = false;
-            for (int dong : new int[]{0, 1, 2, 4}) {
+            for (int dong = 0; dong < setting.so_dong; dong++) {
                 if (m.gia_tri_so(dong) != truoc_khi_mo.gia_tri_so(dong)) {
                     co_doi = true;
                     man.bao_huy(dong);
                 }
             }
+            if (!m.phim.giong(truoc_khi_mo.phim)) {
+                co_doi = true;
+                man.bao_huy(setting.dong_phim);
+            }
             m.chep_tu(truoc_khi_mo);
+            xem_truoc();
             man.hien_gia_tri(m);
             dong_sau(co_doi ? 260 : 120);
         });
@@ -74,9 +99,16 @@ public class ctrl_settings {
         int dong = man.dang_chon();
         boolean da_doi = m.doi(dong, huong);
         man.hien_gia_tri(m);
-        if (dong == 1 && da_doi) sound.dat_am_luong(m.hieu_ung);
+        if (da_doi) xem_truoc();
         sound.phat(da_doi ? "value_change" : "value_limit");
         man.bao_doi(dong, huong, da_doi);
+    }
+
+    private void mo_phim() {
+        if (dang_dong) return;
+        sound.phat("menu_select");
+        man.bao_mo_phim();
+        dk.mo_phim(m.phim);
     }
 
     private void dong_sau(int ms) {

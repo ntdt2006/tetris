@@ -36,3 +36,5 @@ type.wav — Gõ một ký tự tên (sfx_sounds_Blip7.wav)
 type_delete.wav — Xóa một ký tự tên (sfx_sounds_Blip2.wav)
 error.wav — Tên đầy hoặc chưa nhập tên khi lưu (sfx_sounds_error10.wav)
 clear_board.wav — Xóa bảng xếp hạng (sfx_sounds_interaction25.wav)
+
+Nhạc nền nằm ở thư mục music (nguồn và giấy phép xem music/README.md, music/LICENSE.txt).
