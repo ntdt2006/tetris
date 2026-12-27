@@ -68,6 +68,10 @@ public class game_over_dialog extends javax.swing.JPanel {
         return ten.toString().trim();
     }
 
+    public int so_ky_tu() {
+        return ten.length();
+    }
+
     public String muc_dang_chon() {
         return muc[dang_chon()].getText();
     }

@@ -3,6 +3,7 @@ package tetris.controller;
 import javax.swing.Timer;
 import tetris.app;
 import tetris.core.rule.loop;
+import tetris.infrastructure.audio.sound;
 import tetris.infrastructure.persistence.db;
 import tetris.ui.screen.game;
 import tetris.ui.theme.theme;
@@ -19,7 +20,10 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
     public final loop van = new loop(this);
     private final controller dk_khoi = new controller(this);
     private final Timer trong_luc = new Timer(loop.toc_do_mac_dinh, e -> roi());
+    private boolean vua_tha;
     private final Timer dong_ho = new Timer(250, e -> hien_thoi_gian());
+    private int con_dem;
+    private final Timer tieng_dem = new Timer(1000, e -> dem_tiep());
 
     public ctrl_game(game man, ctrl_app dk) {
         this.man = man;
@@ -46,13 +50,25 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         van.bat_dau();
         man.bat_dau();
         khi_doi_diem();
+        con_dem = 3;
+        sound.phat("countdown");
+        tieng_dem.restart();
         man.gieng().dem_nguoc(this::vao_choi);
+    }
+
+    private void dem_tiep() {
+        if (--con_dem > 0) {
+            sound.phat("countdown");
+        } else {
+            tieng_dem.stop();
+        }
     }
 
     private void vao_choi() {
         if (!van.vao_choi() || !van.dang_choi()) {
             return;
         }
+        sound.phat("go");
         dat_toc_do();
         trong_luc.restart();
         dong_ho.restart();
@@ -77,6 +93,7 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
 
     private void dung_het() {
         dung_nhip();
+        tieng_dem.stop();
         man.gieng().dat_dem_nguoc(0);
         van.dung_het();
     }
@@ -122,13 +139,20 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
     }
 
     @Override
+    public void khi_xoa_hang(int so_hang) {
+        sound.phat(so_hang >= 4 ? "tetris" : "line_clear");
+    }
+
+    @Override
     public void khi_len_level(int level) {
+        sound.phat("level_up");
         man.gieng().len_level(level);
         dat_toc_do();
     }
 
     @Override
     public void khi_ket_thuc() {
+        sound.phat("game_over");
         dung_nhip();
         man.gieng().khi_thua(() -> new Thread(this::mo_ket_qua, "xep_hang").start());
     }
@@ -139,8 +163,11 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         long[] top = db.diem_top();
         int hang_xep = loop.hang_xep(so_diem, top);
         long thieu = loop.con_thieu(so_diem, top);
-        java.awt.EventQueue.invokeLater(() -> man.mo_game_over(hang_xep, d == null ? 1 : d.level(),
-                d == null ? 0 : d.hang(), d == null ? 0 : d.so_tetris(), thieu, so_diem, ""));
+        java.awt.EventQueue.invokeLater(() -> {
+            if (hang_xep > 0) sound.phat("new_record");
+            man.mo_game_over(hang_xep, d == null ? 1 : d.level(),
+                    d == null ? 0 : d.hang(), d == null ? 0 : d.so_tetris(), thieu, so_diem, "");
+        });
     }
 
     @Override
@@ -160,12 +187,16 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
 
     @Override
     public boolean di_chuyen(int dx, int dy) {
-        return van.ban() != null && van.ban().di_chuyen(dx, dy);
+        boolean duoc = van.ban() != null && van.ban().di_chuyen(dx, dy);
+        if (duoc && dx != 0) sound.phat("move");
+        return duoc;
     }
 
     @Override
     public boolean xoay(int huong_moi, int dx, int dy) {
-        return van.ban() != null && van.ban().xoay(huong_moi, dx, dy);
+        boolean duoc = van.ban() != null && van.ban().xoay(huong_moi, dx, dy);
+        if (duoc) sound.phat("rotate");
+        return duoc;
     }
 
     @Override
@@ -175,17 +206,24 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
 
     @Override
     public int tha_thang() {
-        return van.ban() == null ? 0 : van.ban().tha_thang();
+        if (van.ban() == null) return 0;
+        vua_tha = true;
+        sound.phat("hard_drop");
+        return van.ban().tha_thang();
     }
 
     @Override
     public void khoa() {
+        if (!vua_tha && van.ban() != null && van.dang_choi()) sound.phat("lock");
+        vua_tha = false;
         van.khoa();
     }
 
     @Override
     public void giu() {
+        boolean truoc = van.da_giu();
         van.giu();
+        if (!truoc && van.da_giu()) sound.phat("hold");
     }
 
     @Override
@@ -203,6 +241,7 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
     }
 
     private void mo_hoi() {
+        sound.phat("dialog_open");
         tam_dung();
         man.mo_xac_nhan();
     }
@@ -213,24 +252,27 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         theme.phim(man, "ENTER", this::chon_muc);
         theme.phim(man, "C", () -> cho_dieu_khien("giu"));
         theme.phim(man, "UP", () -> {
+            if (man.co_hop()) sound.phat("menu_move");
             if (man.tam_dung.isVisible()) man.tam_dung.len();
             if (man.game_over.isVisible()) man.game_over.len();
             if (man.xac_nhan.isVisible()) man.xac_nhan.len();
             if (!man.co_hop()) cho_dieu_khien("xoay_phai");
         });
         theme.phim(man, "DOWN", () -> {
+            if (man.co_hop()) sound.phat("menu_move");
             if (man.tam_dung.isVisible()) man.tam_dung.xuong();
             if (man.game_over.isVisible()) man.game_over.xuong();
             if (man.xac_nhan.isVisible()) man.xac_nhan.xuong();
             if (!man.co_hop()) cho_dieu_khien("roi_nhanh");
         });
         theme.phim(man, "S", () -> {
-            if (man.tam_dung.isVisible()) dk.mo_man(app.man_cai_dat);
+            if (man.tam_dung.isVisible()) mo_cai_dat();
             else if (!man.co_hop()) cho_dieu_khien("roi_nhanh");
         });
         theme.phim(man, "R", () -> {
             if (man.tam_dung.isVisible() || man.xac_nhan.isVisible()
                     || (man.game_over.isVisible() && !man.game_over.la_ky_luc())) {
+                sound.phat("menu_select");
                 choi_lai();
             }
         });
@@ -240,13 +282,20 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
             else mo_hoi();
         });
         theme.phim(man, "M", () -> { if (man.xac_nhan.isVisible()) ve_menu(); });
-        theme.phim(man, "BACK_SPACE", () -> { if (man.game_over.isVisible()) man.game_over.xoa_chu(); });
+        theme.phim(man, "BACK_SPACE", () -> {
+            if (man.game_over.isVisible() && man.game_over.la_ky_luc() && man.game_over.so_ky_tu() > 0) {
+                sound.phat("type_delete");
+                man.game_over.xoa_chu();
+            }
+        });
         java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
             if (man.isShowing() && man.game_over.isVisible() && man.game_over.la_ky_luc()
                     && e.getID() == java.awt.event.KeyEvent.KEY_TYPED) {
                 char c = e.getKeyChar();
                 if (Character.isLetterOrDigit(c) || c == ' ' || c == '_' || c == '-') {
+                    int dai = man.game_over.so_ky_tu();
                     man.game_over.go_chu(c);
+                    sound.phat(man.game_over.so_ky_tu() > dai ? "type" : "error");
                     return true;
                 }
             }
@@ -255,6 +304,7 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
     }
 
     private void tiep_tuc() {
+        sound.phat("resume");
         man.dong_hop();
         if (van.tiep_tuc()) {
             trong_luc.restart();
@@ -268,6 +318,7 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
     }
 
     private void ve_menu() {
+        sound.phat("menu_back");
         dung_het();
         man.dong_hop();
         dk.mo_man(app.man_menu);
@@ -277,6 +328,7 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         if (man.tam_dung.isVisible()) {
             tiep_tuc();
         } else if (!man.co_hop() && van.dang_choi()) {
+            sound.phat("pause");
             tam_dung();
             man.mo_tam_dung();
         }
@@ -286,20 +338,23 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         if (man.tam_dung.isVisible()) {
             switch (man.tam_dung.dang_chon()) {
                 case 0: tiep_tuc(); break;
-                case 1: choi_lai(); break;
-                case 2: dk.mo_man(app.man_cai_dat); break;
+                case 1: sound.phat("menu_select"); choi_lai(); break;
+                case 2: mo_cai_dat(); break;
                 default: ve_menu();
             }
         } else if (man.game_over.isVisible()) {
             String muc = man.game_over.muc_dang_chon();
             if (muc.equals("Lưu điểm")) {
                 if (!man.game_over.ten().isBlank()) {
+                    sound.phat("save_score");
                     man.dong_hop();
                     dk.mo_xep_hang(man.game_over.hang_xep());
                 } else {
+                    sound.phat("error");
                     man.game_over.bao_thieu_ten();
                 }
             } else if (muc.equals("Chơi lại")) {
+                sound.phat("menu_select");
                 choi_lai();
             } else {
                 ve_menu();
@@ -307,9 +362,14 @@ public class ctrl_game implements loop.nghe, controller.hanh_dong {
         } else if (man.xac_nhan.isVisible()) {
             switch (man.xac_nhan.dang_chon()) {
                 case 0: tiep_tuc(); break;
-                case 1: choi_lai(); break;
+                case 1: sound.phat("menu_select"); choi_lai(); break;
                 default: ve_menu();
             }
         }
+    }
+
+    private void mo_cai_dat() {
+        sound.phat("menu_select");
+        dk.mo_man(app.man_cai_dat);
     }
 }
