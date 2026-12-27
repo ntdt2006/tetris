@@ -90,6 +90,9 @@ public class loop {
         void khi_len_level(int level);
 
         void khi_ket_thuc();
+
+        default void khi_xoa_hang(int so_hang) {
+        }
     }
 
     public static final int[] level_dau = {1, 3, 6};
@@ -204,6 +207,7 @@ public class loop {
         if (ban == null || !dang_choi()) return;
         ban.khoa();
         ban.xoa_hang(so_hang -> {
+            if (so_hang > 0) nghe.khi_xoa_hang(so_hang);
             if (diem != null) {
                 int level_cu = diem.level();
                 diem.khi_xoa_hang(so_hang);

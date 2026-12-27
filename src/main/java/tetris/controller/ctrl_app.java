@@ -1,6 +1,7 @@
 package tetris.controller;
 
 import tetris.app;
+import tetris.infrastructure.audio.sound;
 import tetris.infrastructure.persistence.db;
 import tetris.core.model.setting;
 import tetris.ui.animation.effects;
@@ -8,7 +9,7 @@ import tetris.ui.animation.effects;
 /**
  * Điều phối chung: giữ cài đặt và controller của từng màn, mở màn, quay lại.
  * mo_man(ten): gọi khi_mo() của controller tương ứng rồi chuyển màn.
- * ap_dung_cai_dat(): đưa cài đặt vào màn chơi. nap_ky_luc(): đọc kỷ lục từ database.
+ * ap_dung_cai_dat(): đưa cài đặt vào màn chơi và âm thanh. nap_ky_luc(): đọc kỷ lục từ database.
  */
 public class ctrl_app {
     public final app khung;
@@ -31,6 +32,10 @@ public class ctrl_app {
     }
 
     public void bat_dau() {
+        new Thread(() -> {
+            sound.nap();
+            sound.dat_am_luong(cai_dat.hieu_ung);
+        }, "nap_am_thanh").start();
         ap_dung_cai_dat();
         menu.khi_mo();
     }
@@ -66,6 +71,7 @@ public class ctrl_app {
         khung.choi.gieng().dat_hien_luoi(cai_dat.luoi);
         khung.choi.dat_ky_hieu(cai_dat.mu_mau);
         choi.dat_das(cai_dat.das);
+        sound.dat_am_luong(cai_dat.hieu_ung);
     }
 
     public void nap_ky_luc() {

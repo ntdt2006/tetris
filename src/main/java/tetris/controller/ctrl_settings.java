@@ -1,6 +1,7 @@
 package tetris.controller;
 
 import tetris.core.model.setting;
+import tetris.infrastructure.audio.sound;
 import tetris.ui.screen.settings;
 import tetris.ui.theme.theme;
 
@@ -30,22 +31,32 @@ public class ctrl_settings {
     }
 
     private void gan_phim() {
-        theme.phim(man, "UP", () -> man.chon((man.dang_chon() + setting.so_dong - 1) % setting.so_dong));
-        theme.phim(man, "DOWN", () -> man.chon((man.dang_chon() + 1) % setting.so_dong));
+        theme.phim(man, "UP", () -> {
+            sound.phat("menu_move");
+            man.chon((man.dang_chon() + setting.so_dong - 1) % setting.so_dong);
+        });
+        theme.phim(man, "DOWN", () -> {
+            sound.phat("menu_move");
+            man.chon((man.dang_chon() + 1) % setting.so_dong);
+        });
         theme.phim(man, "LEFT", () -> doi(-1));
         theme.phim(man, "RIGHT", () -> doi(1));
         theme.phim(man, "R", () -> {
             m.mac_dinh();
+            sound.dat_am_luong(m.hieu_ung);
+            sound.phat("reset");
             man.hien_gia_tri(m);
             man.bao_mac_dinh();
         });
         theme.phim(man, "ENTER", () -> {
             if (dang_dong) return;
+            sound.phat("menu_select");
             man.loe();
             dong_sau(160);
         });
         theme.phim(man, "ESCAPE", () -> {
             if (dang_dong) return;
+            sound.phat("menu_back");
             boolean co_doi = false;
             for (int dong : new int[]{0, 1, 2, 4}) {
                 if (m.gia_tri_so(dong) != truoc_khi_mo.gia_tri_so(dong)) {
@@ -63,6 +74,8 @@ public class ctrl_settings {
         int dong = man.dang_chon();
         boolean da_doi = m.doi(dong, huong);
         man.hien_gia_tri(m);
+        if (dong == 1 && da_doi) sound.dat_am_luong(m.hieu_ung);
+        sound.phat(da_doi ? "value_change" : "value_limit");
         man.bao_doi(dong, huong, da_doi);
     }
 

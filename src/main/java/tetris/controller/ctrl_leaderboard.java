@@ -1,6 +1,7 @@
 package tetris.controller;
 
 import tetris.app;
+import tetris.infrastructure.audio.sound;
 import tetris.infrastructure.persistence.db;
 import tetris.ui.screen.leaderboard;
 import tetris.ui.theme.theme;
@@ -40,27 +41,49 @@ public class ctrl_leaderboard {
 
     private void gan_phim() {
         theme.phim(man, "ENTER", () -> {
-            if (!dang_hoi()) dk.mo_man(app.man_choi);
-            else if (man.hoi_xoa.dang_chon() == 1) xoa_bang();
-            else man.hoi_xoa.setVisible(false);
+            if (!dang_hoi()) {
+                sound.phat("menu_select");
+                dk.mo_man(app.man_choi);
+            } else if (man.hoi_xoa.dang_chon() == 1) xoa_bang();
+            else dong_hoi();
         });
         theme.phim(man, "ESCAPE", () -> {
-            if (dang_hoi()) man.hoi_xoa.setVisible(false);
-            else dk.mo_man(app.man_menu);
+            if (dang_hoi()) dong_hoi();
+            else {
+                sound.phat("menu_back");
+                dk.mo_man(app.man_menu);
+            }
         });
-        theme.phim(man, "UP", () -> { if (dang_hoi()) man.hoi_xoa.len(); });
-        theme.phim(man, "DOWN", () -> { if (dang_hoi()) man.hoi_xoa.xuong(); });
+        theme.phim(man, "UP", () -> {
+            if (dang_hoi()) {
+                sound.phat("menu_move");
+                man.hoi_xoa.len();
+            }
+        });
+        theme.phim(man, "DOWN", () -> {
+            if (dang_hoi()) {
+                sound.phat("menu_move");
+                man.hoi_xoa.xuong();
+            }
+        });
         theme.phim(man, "DELETE", this::bam_xoa);
         theme.phim(man, "BACK_SPACE", this::bam_xoa);
     }
 
     private void bam_xoa() {
         if (!dang_hoi() && man.co_du_lieu()) {
+            sound.phat("dialog_open");
             man.mo_hoi_xoa();
         }
     }
 
+    private void dong_hoi() {
+        sound.phat("menu_back");
+        man.hoi_xoa.setVisible(false);
+    }
+
     private void xoa_bang() {
+        sound.phat("clear_board");
         new Thread(() -> {
             db.xoa_bang();
             dk.nap_ky_luc();

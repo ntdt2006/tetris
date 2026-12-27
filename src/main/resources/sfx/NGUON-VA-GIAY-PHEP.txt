@@ -1,0 +1,38 @@
+Hiệu ứng retro cho game xếp khối Java
+
+Nguồn gốc: 512 Sound Effects (8-bit style), Juhani Junkala (SubspaceAudio).
+https://opengameart.org/content/512-sound-effects-8-bit-style
+Giấy phép CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Các mẫu được chọn, cân mức âm lượng và đổi tên theo thao tác trong game.
+Các tiếng từ hold.wav trở xuống được lọc bớt âm cao và giảm âm lượng cho dễ nghe.
+Định dạng WAV PCM 16 bit, mono, 44,1 kHz.
+
+Maven đóng gói các tệp trong thư mục này vào đường dẫn /sfx/ trên classpath.
+Ví dụ đường dẫn khi nạp bằng Class.getResource: /sfx/move.wav
+
+move.wav — Dịch khối sang trái hoặc phải thành công (sfx_sounds_Blip4.wav)
+rotate.wav — Xoay khối thành công (sfx_sounds_button6.wav)
+hard_drop.wav — Thả khối thẳng xuống (sfx_sounds_impact5.wav)
+lock.wav — Khối chạm đáy và được khóa (sfx_sounds_impact4.wav)
+line_clear.wav — Xóa ít nhất một hàng (sfx_coin_double1.wav)
+level_up.wav — Lên cấp (sfx_sounds_powerup3.wav)
+game_over.wav — Kết thúc ván (sfx_sounds_error13.wav)
+hold.wav — Giữ khối thành công (sfx_sounds_Blip3.wav)
+tetris.wav — Xóa 4 hàng một lần, thay cho line_clear (sfx_sounds_fanfare1.wav)
+countdown.wav — Mỗi nhịp đếm ngược 3, 2, 1 (sfx_sounds_Blip11.wav)
+go.wav — Hết đếm ngược, bắt đầu chơi (sfx_coin_single2.wav)
+pause.wav — Tạm dừng (sfx_sounds_pause2_in.wav)
+resume.wav — Chơi tiếp (sfx_sounds_pause2_out.wav)
+new_record.wav — Điểm lọt top 10 khi hiện Game Over (sfx_sounds_powerup2.wav)
+save_score.wav — Lưu điểm (sfx_coin_cluster4.wav)
+menu_move.wav — Khung chọn lướt lên hoặc xuống (sfx_menu_move4.wav)
+menu_select.wav — Chọn mục bằng ENTER hoặc phím tắt (sfx_sounds_powerup15.wav)
+menu_back.wav — ESC, quay lại, đóng hộp thoại (sfx_sounds_pause3_out.wav)
+dialog_open.wav — Mở hộp thoại hỏi (sfx_sounds_interaction24.wav)
+value_change.wav — Đổi giá trị trong Cài đặt (sfx_sounds_Blip9.wav)
+value_limit.wav — Giá trị đã chạm giới hạn, không đổi được (sfx_sounds_error7.wav)
+reset.wav — Đưa Cài đặt về mặc định (sfx_sounds_button9.wav)
+type.wav — Gõ một ký tự tên (sfx_sounds_Blip7.wav)
+type_delete.wav — Xóa một ký tự tên (sfx_sounds_Blip2.wav)
+error.wav — Tên đầy hoặc chưa nhập tên khi lưu (sfx_sounds_error10.wav)
+clear_board.wav — Xóa bảng xếp hạng (sfx_sounds_interaction25.wav)
