@@ -1,6 +1,5 @@
 package tetris.ui.dialog;
 
-import tetris.app;
 import tetris.ui.theme.theme;
 
 /**

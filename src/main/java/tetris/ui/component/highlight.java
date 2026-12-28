@@ -18,7 +18,11 @@ public class highlight extends JComponent {
     public static final int le = 30;
     private static final int loe_ms = 260;
 
-    private final Timer nhip = new Timer(33, e -> repaint());
+    private final Timer nhip = new Timer(33, e -> {
+        luc_ve = System.currentTimeMillis();
+        repaint();
+    });
+    private long luc_ve = System.currentTimeMillis();
     private long loe_luc = Long.MIN_VALUE / 2;
     private double loe_manh = 1;
 
@@ -28,13 +32,13 @@ public class highlight extends JComponent {
     }
 
     public void loe() {
-        loe_luc = System.currentTimeMillis();
+        loe_luc = luc_ve = System.currentTimeMillis();
         loe_manh = 1;
         repaint();
     }
 
     public void cham() {
-        loe_luc = System.currentTimeMillis();
+        loe_luc = luc_ve = System.currentTimeMillis();
         loe_manh = 0.55;
         repaint();
     }
@@ -58,7 +62,7 @@ public class highlight extends JComponent {
         Graphics2D g = (Graphics2D) g0.create();
         gfx.net(g);
         boolean tinh = java.beans.Beans.isDesignTime() || effects.giam_chuyen_dong();
-        long now = System.currentTimeMillis();
+        long now = luc_ve;
         double tho = tinh ? 0.5 : 0.5 + 0.5 * Math.sin(now / 1600.0 * Math.PI * 2);
         double loe = Math.max(0, 1 - (now - loe_luc) / (double) loe_ms) * loe_manh;
         double day = tinh ? 0 : Math.max(0, 1 - (now - loe_luc) / 220.0) * 7;

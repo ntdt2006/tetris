@@ -13,10 +13,6 @@ import javax.swing.Timer;
  * M03 - Điều khiển khối bằng bàn phím.
  * Phím của 7 thao tác lấy từ core/model/keymap (đổi được ở màn Thiết lập bàn phím);
  * mặc định ←/→ hoặc A/D di chuyển, ↑/X xoay phải, Z/Ctrl xoay trái, ↓/S rơi nhanh, SPACE/W thả thẳng, C/Shift giữ khối.
- * Giữ phím ngang: chờ DAS rồi lặp mỗi ARR mili giây. Có độ trễ khóa khối.
- * Không biết gì về bàn chơi: mọi thao tác đi qua giao diện hanh_dong (do ctrl_game cung cấp).
- * Hàm chính: dat_phim (gán phím cho màn), bat_dau / dung, khoi_moi, dat_das, dat_arr, dat_trong_luc.
- * ten_phim(ma): đổi mã phím Java sang tên dùng trong keymap.
  */
 public class controller {
 
@@ -52,6 +48,9 @@ public class controller {
         }
 
         default void khi_di_chuyen() {
+        }
+
+        default void khi_cham_day() {
         }
     }
 
@@ -364,6 +363,7 @@ public class controller {
         }
         if (cham_luc < 0) {
             cham_luc = bay_gio;
+            khoi.khi_cham_day();
         }
         if (bay_gio - cham_luc >= khoa_tre) {
             khoa();

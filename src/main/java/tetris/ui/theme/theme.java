@@ -120,6 +120,8 @@ public final class theme {
         }
     }
 
+    private static final Map<String, String> phim_wasd = Map.of("UP", "W", "DOWN", "S", "LEFT", "A", "RIGHT", "D");
+
     private static String mui_ten(String key_stroke) {
         switch (key_stroke.replace("pressed ", "")) {
             case "UP": return "len";
@@ -130,7 +132,16 @@ public final class theme {
         }
     }
 
+    public static void phim_huong(JComponent c, String mui_ten_phim, Runnable viec) {
+        phim(c, mui_ten_phim, viec);
+        gan(c, phim_wasd.get(mui_ten_phim), viec, mui_ten(mui_ten_phim));
+    }
+
     public static void phim(JComponent c, String key_stroke, Runnable viec) {
+        gan(c, key_stroke, viec, mui_ten(key_stroke));
+    }
+
+    private static void gan(JComponent c, String key_stroke, Runnable viec, String mui_ten) {
         String ten = c.getClass().getSimpleName() + ":" + key_stroke;
         c.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key_stroke), ten);
         c.getActionMap().put(ten, new AbstractAction() {
@@ -138,7 +149,6 @@ public final class theme {
             public void actionPerformed(ActionEvent e) {
                 if (c.isShowing()) {
                     viec.run();
-                    String mui_ten = mui_ten(key_stroke);
                     if (mui_ten != null) {
                         key.nhan(c, mui_ten);
                     } else {

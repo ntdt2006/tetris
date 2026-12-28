@@ -8,7 +8,7 @@ import tetris.ui.screen.controls;
 import tetris.ui.theme.theme;
 
 /**
- * M03 - Controller màn Thiết lập bàn phím: ↑/↓ chọn thao tác, ←/→ chọn phím chính hoặc phụ,
+ * M03 - Controller màn Thiết lập bàn phím: ↑/↓ (W/S) chọn thao tác, ←/→ (A/D) chọn phím chính hoặc phụ,
  * ENTER rồi bấm phím mới để gán, DELETE xóa phím, R về mặc định, ESC quay lại Cài đặt.
  * Sửa thẳng vào keymap của cài đặt đang mở; ESC ở màn Cài đặt sẽ hoàn tác cả phần này.
  */
@@ -33,10 +33,10 @@ public class ctrl_controls {
     }
 
     private void gan_phim() {
-        theme.phim(man, "UP", () -> di(-1, 0));
-        theme.phim(man, "DOWN", () -> di(1, 0));
-        theme.phim(man, "LEFT", () -> di(0, -1));
-        theme.phim(man, "RIGHT", () -> di(0, 1));
+        theme.phim_huong(man, "UP", () -> di(-1, 0));
+        theme.phim_huong(man, "DOWN", () -> di(1, 0));
+        theme.phim_huong(man, "LEFT", () -> di(0, -1));
+        theme.phim_huong(man, "RIGHT", () -> di(0, 1));
         theme.phim(man, "ENTER", () -> {
             sound.phat("menu_select");
             dang_cho = true;

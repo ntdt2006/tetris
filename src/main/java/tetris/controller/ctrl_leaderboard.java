@@ -8,7 +8,7 @@ import tetris.ui.theme.theme;
 
 /**
  * M06 - Controller màn Bảng xếp hạng: đọc danh sách từ database, đánh dấu hạng mới,
- * ENTER chơi ngay, Delete/Backspace hỏi rồi xóa bảng, ESC quay lại.
+ * ENTER chơi ngay, Delete/Backspace hỏi rồi xóa bảng (↑/↓ hoặc W/S để chọn trong hộp hỏi), ESC quay lại.
  */
 public class ctrl_leaderboard {
     private final leaderboard man;
@@ -31,7 +31,10 @@ public class ctrl_leaderboard {
         hang_moi = 0;
         new Thread(() -> {
             String[][] ds = db.bang_xep_hang();
-            java.awt.EventQueue.invokeLater(() -> man.dat_danh_sach(ds == null ? new String[0][] : ds, hang));
+            java.awt.EventQueue.invokeLater(() -> {
+                if (ds == null) man.bao_mat_ket_noi();
+                else man.dat_danh_sach(ds, hang);
+            });
         }, "nap_xep_hang").start();
     }
 
@@ -54,13 +57,13 @@ public class ctrl_leaderboard {
                 dk.mo_man(app.man_menu);
             }
         });
-        theme.phim(man, "UP", () -> {
+        theme.phim_huong(man, "UP", () -> {
             if (dang_hoi()) {
                 sound.phat("menu_move");
                 man.hoi_xoa.len();
             }
         });
-        theme.phim(man, "DOWN", () -> {
+        theme.phim_huong(man, "DOWN", () -> {
             if (dang_hoi()) {
                 sound.phat("menu_move");
                 man.hoi_xoa.xuong();

@@ -95,11 +95,6 @@ public class board extends JComponent {
         repaint();
     }
 
-    public void dat_o(int r, int c, char k) {
-        luoi[r][c] = k;
-        repaint();
-    }
-
     public void xoa_het() {
         dat_luoi(new String[0]);
         dung_tat_ca();

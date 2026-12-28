@@ -123,8 +123,8 @@ public class settings extends javax.swing.JPanel {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+
         lbl_1 = new javax.swing.JLabel();
-        lbl_2 = new javax.swing.JLabel();
         lbl_3 = new javax.swing.JLabel();
         lbl_4 = new javax.swing.JLabel();
         lbl_5 = new javax.swing.JLabel();
@@ -186,12 +186,6 @@ public class settings extends javax.swing.JPanel {
         lbl_1.setText("CÀI ĐẶT");
         add(lbl_1);
         lbl_1.setBounds(40, 34, 300, 47);
-
-        lbl_2.setFont(new java.awt.Font("Be Vietnam Pro Regular", 0, 12)); // NOI18N
-        lbl_2.setForeground(new java.awt.Color(110, 128, 168));
-        lbl_2.setText("Xem trước ngay, ENTER để lưu");
-        add(lbl_2);
-        lbl_2.setBounds(40, 75, 250, 29);
 
         lbl_3.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_3.setForeground(new java.awt.Color(143, 211, 255));
@@ -371,7 +365,6 @@ public class settings extends javax.swing.JPanel {
         lbl_11.setText("ENTER");
         add(lbl_11);
         lbl_11.setBounds(473, 667, 61, 26);
-
         add(key_5);
         key_5.setBounds(483, 668, 40, 26);
 
@@ -381,7 +374,6 @@ public class settings extends javax.swing.JPanel {
         lbl_12.setText("R");
         add(lbl_12);
         lbl_12.setBounds(561, 667, 61, 26);
-
         add(key_6);
         key_6.setBounds(571, 668, 40, 26);
 
@@ -391,7 +383,6 @@ public class settings extends javax.swing.JPanel {
         lbl_13.setText("ESC");
         add(lbl_13);
         lbl_13.setBounds(681, 667, 61, 26);
-
         add(key_7);
         key_7.setBounds(691, 668, 40, 26);
 
@@ -462,45 +453,6 @@ public class settings extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel lbl_1;
-    private javax.swing.JLabel lbl_2;
-    private javax.swing.JLabel lbl_3;
-    private javax.swing.JLabel lbl_4;
-    private javax.swing.JLabel lbl_5;
-    private javax.swing.JLabel lbl_dong_0;
-    private javax.swing.JLabel lbl_dong_1;
-    private javax.swing.JLabel lbl_dong_2;
-    private javax.swing.JLabel lbl_dong_3;
-    private javax.swing.JLabel lbl_dong_4;
-    private javax.swing.JLabel lbl_dong_5;
-    private javax.swing.JLabel lbl_dong_6;
-    private javax.swing.JLabel lbl_dong_7;
-    private javax.swing.JLabel lbl_dong_8;
-    private javax.swing.JLabel lbl_dong_9;
-    private javax.swing.JLabel lbl_dong_10;
-    private javax.swing.JLabel lbl_nhac_nen;
-    private javax.swing.JLabel lbl_hieu_ung;
-    private javax.swing.JLabel lbl_do_kho;
-    private javax.swing.JLabel lbl_das;
-    private javax.swing.JLabel lbl_arr;
-    private javax.swing.JLabel lbl_phim;
-    private javax.swing.JLabel lbl_6;
-    private javax.swing.JLabel lbl_7;
-    private javax.swing.JLabel lbl_8;
-    private javax.swing.JLabel lbl_9;
-    private javax.swing.JLabel lbl_10;
-    private tetris.ui.component.key key_1;
-    private tetris.ui.component.key key_2;
-    private tetris.ui.component.key key_3;
-    private tetris.ui.component.key key_4;
-    private javax.swing.JLabel lbl_11;
-    private tetris.ui.component.key key_5;
-    private javax.swing.JLabel lbl_12;
-    private tetris.ui.component.key key_6;
-    private javax.swing.JLabel lbl_13;
-    private tetris.ui.component.key key_7;
-    private tetris.ui.component.volume thanh_nhac_nen;
-    private tetris.ui.component.volume thanh_hieu_ung;
     private tetris.ui.component.arrow arrow_1;
     private tetris.ui.component.arrow arrow_2;
     private tetris.ui.component.arrow arrow_3;
@@ -509,11 +461,49 @@ public class settings extends javax.swing.JPanel {
     private tetris.ui.component.arrow arrow_6;
     private tetris.ui.component.arrow arrow_7;
     private tetris.ui.component.toggle bat_bong_khoi;
-    private tetris.ui.component.toggle bat_luoi;
-    private tetris.ui.component.toggle bat_toan_man_hinh;
     private tetris.ui.component.toggle bat_giam_chuyen_dong;
+    private tetris.ui.component.toggle bat_luoi;
     private tetris.ui.component.toggle bat_mu_mau;
+    private tetris.ui.component.toggle bat_toan_man_hinh;
+    private tetris.ui.component.key key_1;
+    private tetris.ui.component.key key_2;
+    private tetris.ui.component.key key_3;
+    private tetris.ui.component.key key_4;
+    private tetris.ui.component.key key_5;
+    private tetris.ui.component.key key_6;
+    private tetris.ui.component.key key_7;
     private tetris.ui.component.highlight khung_chon;
+    private javax.swing.JLabel lbl_1;
+    private javax.swing.JLabel lbl_10;
+    private javax.swing.JLabel lbl_11;
+    private javax.swing.JLabel lbl_12;
+    private javax.swing.JLabel lbl_13;
     private javax.swing.JLabel lbl_14;
+    private javax.swing.JLabel lbl_3;
+    private javax.swing.JLabel lbl_4;
+    private javax.swing.JLabel lbl_5;
+    private javax.swing.JLabel lbl_6;
+    private javax.swing.JLabel lbl_7;
+    private javax.swing.JLabel lbl_8;
+    private javax.swing.JLabel lbl_9;
+    private javax.swing.JLabel lbl_arr;
+    private javax.swing.JLabel lbl_das;
+    private javax.swing.JLabel lbl_do_kho;
+    private javax.swing.JLabel lbl_dong_0;
+    private javax.swing.JLabel lbl_dong_1;
+    private javax.swing.JLabel lbl_dong_10;
+    private javax.swing.JLabel lbl_dong_2;
+    private javax.swing.JLabel lbl_dong_3;
+    private javax.swing.JLabel lbl_dong_4;
+    private javax.swing.JLabel lbl_dong_5;
+    private javax.swing.JLabel lbl_dong_6;
+    private javax.swing.JLabel lbl_dong_7;
+    private javax.swing.JLabel lbl_dong_8;
+    private javax.swing.JLabel lbl_dong_9;
+    private javax.swing.JLabel lbl_hieu_ung;
+    private javax.swing.JLabel lbl_nhac_nen;
+    private javax.swing.JLabel lbl_phim;
+    private tetris.ui.component.volume thanh_hieu_ung;
+    private tetris.ui.component.volume thanh_nhac_nen;
     // End of variables declaration//GEN-END:variables
 }

@@ -82,16 +82,6 @@ public class keymap {
         return true;
     }
 
-    public java.util.Set<String> tat_ca() {
-        java.util.Set<String> s = new java.util.LinkedHashSet<>();
-        for (String[] p : phim) {
-            for (String x : p) {
-                if (!x.isEmpty()) s.add(x);
-            }
-        }
-        return s;
-    }
-
     public String ra_chuoi() {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < viec.length; i++) {

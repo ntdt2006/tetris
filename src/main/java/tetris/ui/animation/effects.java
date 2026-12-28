@@ -21,10 +21,6 @@ import javax.swing.Timer;
 public class effects extends JComponent {
     public static final int mo_cheo_ms = 150;
 
-    public static double tuyen_tinh(double t) {
-        return gioi_han(t);
-    }
-
     public static double cham_dan(double t) {
         t = gioi_han(t);
         return 1 - Math.pow(1 - t, 3);

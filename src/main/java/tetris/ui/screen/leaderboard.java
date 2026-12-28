@@ -113,8 +113,9 @@ public class leaderboard extends javax.swing.JPanel {
         }
     }
 
-    public void danh_dau_moi(int hang_moi) {
-        dat_danh_sach(ds_hien, hang_moi);
+    public void bao_mat_ket_noi() {
+        dat_danh_sach(new String[0][], 0);
+        lbl_trong.setText("Chưa kết nối được SQL Server, kiểm tra db.properties");
     }
 
     public void dat_danh_sach(String[][] ds, int hang_moi) {
