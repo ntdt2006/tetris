@@ -76,12 +76,36 @@ public class setting {
         do_kho = so(b, "do_kho", do_kho, 0, 2);
         das = so(b, "das", das, 100, 300);
         arr = so(b, "arr", arr, 0, 100);
-        bong_khoi = Boolean.parseBoolean(b.getOrDefault("bong_khoi", String.valueOf(bong_khoi)));
-        luoi = Boolean.parseBoolean(b.getOrDefault("luoi", String.valueOf(luoi)));
-        toan_man_hinh = Boolean.parseBoolean(b.getOrDefault("toan_man_hinh", String.valueOf(toan_man_hinh)));
-        giam_chuyen_dong = Boolean.parseBoolean(b.getOrDefault("giam_chuyen_dong", String.valueOf(giam_chuyen_dong)));
-        mu_mau = Boolean.parseBoolean(b.getOrDefault("mu_mau", String.valueOf(mu_mau)));
-        phim.tu_chuoi(b.get("phim"));
+        bong_khoi = bat_tat(b.get("bong_khoi"), bong_khoi);
+        luoi = bat_tat(b.get("luoi"), luoi);
+        toan_man_hinh = bat_tat(b.get("toan_man_hinh"), toan_man_hinh);
+        giam_chuyen_dong = bat_tat(b.get("giam_chuyen_dong"), giam_chuyen_dong);
+        mu_mau = bat_tat(b.get("mu_mau"), mu_mau);
+        nap_phim(b.get("phim"));
+    }
+
+    private void nap_phim(String da_luu) {
+        if (da_luu == null) return;
+        keymap thu = new keymap();
+        thu.chep_tu(phim);
+        thu.tu_chuoi(da_luu);
+        var da_dung = new java.util.HashSet<String>();
+        for (String[] cap : thu.phim) {
+            if (cap[0].isEmpty()) return;
+            for (String p : cap) {
+                if (!p.isEmpty() && (keymap.danh_rieng.contains(p)
+                        || javax.swing.KeyStroke.getKeyStroke("pressed " + p) == null || !da_dung.add(p))) {
+                    return;
+                }
+            }
+        }
+        phim.chep_tu(thu);
+    }
+
+    private static boolean bat_tat(String gia_tri, boolean mac_dinh) {
+        if ("true".equalsIgnoreCase(gia_tri)) return true;
+        if ("false".equalsIgnoreCase(gia_tri)) return false;
+        return mac_dinh;
     }
 
     private static int so(java.util.Map<String, String> b, String ten, int mac_dinh, int nho, int lon) {

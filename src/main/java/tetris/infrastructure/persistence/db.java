@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -185,6 +186,69 @@ public final class db {
         } catch (SQLException e) {
             bao_loi(e);
             return false;
+        }
+    }
+
+    /** Ghi ván và tên người chơi trong cùng một giao dịch, trả về hạng do SQL Server tính. */
+    public static int luu_diem(String ten, ket_qua_van van) throws SQLException {
+        String ten_luu = ten == null ? "" : ten.strip();
+        if (ten_luu.isBlank() || ten_luu.length() > 12 || ten_luu.codePoints().anyMatch(
+                c -> !Character.isLetterOrDigit(c) && c != ' ' && c != '_' && c != '-')) {
+            throw new IllegalArgumentException("Tên phải có từ 1 đến 12 ký tự hợp lệ");
+        }
+        java.util.Objects.requireNonNull(van, "Thiếu kết quả ván chơi");
+        if (!dung_sql_server) {
+            throw new SQLException("SQL Server đã tắt", "08001");
+        }
+        try (Connection c = mo()) {
+            c.setAutoCommit(false);
+            try {
+                int hang = luu_nguoi_choi(c, luu_van(c, van), ten_luu);
+                c.commit();
+                synchronized (db.class) {
+                    if (Boolean.FALSE.equals(san_sang)) san_sang = null;
+                }
+                return hang;
+            } catch (SQLException e) {
+                try {
+                    c.rollback();
+                } catch (SQLException loi_hoan_tac) {
+                    e.addSuppressed(loi_hoan_tac);
+                }
+                throw e;
+            }
+        }
+    }
+
+    private static int luu_van(Connection c, ket_qua_van van) throws SQLException {
+        try (var ghi = c.prepareCall("{call dbo.sp_save_game(?, ?, ?, ?, ?, ?, ?, ?, ?)}")) {
+            ghi.setInt(1, van.do_kho());
+            ghi.setInt(2, van.level_dau());
+            ghi.setLong(3, van.diem());
+            ghi.setInt(4, van.level());
+            ghi.setInt(5, van.so_hang());
+            ghi.setInt(6, van.so_tetris());
+            ghi.setInt(7, van.combo_lon_nhat());
+            ghi.setInt(8, van.thoi_gian_giay());
+            ghi.registerOutParameter(9, Types.INTEGER);
+            ghi.setQueryTimeout(5);
+            ghi.execute();
+            int ma_van = ghi.getInt(9);
+            if (ma_van < 1) throw new SQLException("SQL Server không trả mã ván chơi");
+            return ma_van;
+        }
+    }
+
+    private static int luu_nguoi_choi(Connection c, int ma_van, String ten) throws SQLException {
+        try (var ghi = c.prepareCall("{call dbo.sp_save_score(?, ?, ?)}")) {
+            ghi.setInt(1, ma_van);
+            ghi.setNString(2, ten);
+            ghi.registerOutParameter(3, Types.INTEGER);
+            ghi.setQueryTimeout(5);
+            ghi.execute();
+            int hang = ghi.getInt(3);
+            if (hang < 1) throw new SQLException("SQL Server không trả hạng");
+            return hang;
         }
     }
 

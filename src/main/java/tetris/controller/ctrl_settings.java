@@ -1,7 +1,11 @@
 package tetris.controller;
 
+import java.io.IOException;
+import tetris.core.model.ban_choi;
+import tetris.core.model.bang_diem;
 import tetris.core.model.setting;
 import tetris.infrastructure.audio.sound;
+import tetris.infrastructure.persistence.tep_cai_dat;
 import tetris.ui.screen.settings;
 import tetris.ui.theme.theme;
 
@@ -14,6 +18,7 @@ public class ctrl_settings {
     private final settings man;
     private final setting m;
     private final ctrl_app dk;
+    private final tep_cai_dat kho = tep_cai_dat.mac_dinh();
     private setting truoc_khi_mo;
     private boolean dang_dong;
 
@@ -21,6 +26,15 @@ public class ctrl_settings {
         this.man = man;
         this.m = m;
         this.dk = dk;
+        try {
+            m.chep_tu(kho.nap());
+        } catch (IOException e) {
+            System.err.println("[CÀI ĐẶT] Không nạp được tệp cài đặt: " + e.getClass().getSimpleName());
+        }
+        // Ghép các mô-đun bàn chơi, tính điểm và lưu điểm qua các điểm nối sẵn có.
+        dk.choi.van.dat_ban_choi(new ban_choi(dk.khung.choi.gieng(), () -> m.bong_khoi, dk.choi.van::trang_thai));
+        dk.choi.van.dat_bang_diem(new bang_diem());
+        new ctrl_luu_diem(dk).gan_phim();
         gan_phim();
     }
 
@@ -58,6 +72,7 @@ public class ctrl_settings {
             else doi(1);
         });
         theme.phim(man, "R", () -> {
+            if (dang_dong) return;
             m.mac_dinh();
             xem_truoc();
             sound.phat("reset");
@@ -70,6 +85,7 @@ public class ctrl_settings {
                 mo_phim();
                 return;
             }
+            if (!luu()) return;
             sound.phat("menu_select");
             man.loe();
             dong_sau(160);
@@ -96,6 +112,7 @@ public class ctrl_settings {
     }
 
     private void doi(int huong) {
+        if (dang_dong) return;
         int dong = man.dang_chon();
         boolean da_doi = m.doi(dong, huong);
         man.hien_gia_tri(m);
@@ -111,7 +128,20 @@ public class ctrl_settings {
         dk.mo_phim(m.phim);
     }
 
+    private boolean luu() {
+        try {
+            kho.luu(m);
+            return true;
+        } catch (IOException e) {
+            System.err.println("[CÀI ĐẶT] Không ghi được tệp cài đặt: " + e.getClass().getSimpleName());
+            sound.phat("error");
+            dk.khung.bao("Không lưu được cài đặt. Kiểm tra quyền ghi tệp.");
+            return false;
+        }
+    }
+
     private void dong_sau(int ms) {
+        if (dk.choi.van.ban() instanceof ban_choi ban) ban.hien_lai();
         if (tetris.ui.animation.effects.giam_chuyen_dong()) {
             dk.quay_lai();
             return;
