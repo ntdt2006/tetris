@@ -34,27 +34,11 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="f0" red="ea" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="CÀI ĐẶT"/>
+        <Property name="text" type="java.lang.String" value="C&#xc0;I &#x110;&#x1eb6;T"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
           <AbsoluteConstraints x="40" y="34" width="300" height="47"/>
-        </Constraint>
-      </Constraints>
-    </Component>
-    <Component class="javax.swing.JLabel" name="lbl_2">
-      <Properties>
-        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-          <Font name="Be Vietnam Pro Regular" size="12" style="0"/>
-        </Property>
-        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="a8" green="80" red="6e" type="rgb"/>
-        </Property>
-        <Property name="text" type="java.lang.String" value="Xem trước ngay, ENTER để lưu"/>
-      </Properties>
-      <Constraints>
-        <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="40" y="75" width="250" height="29"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -66,7 +50,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="d3" red="8f" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="ÂM THANH"/>
+        <Property name="text" type="java.lang.String" value="&#xc2;M THANH"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -82,7 +66,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="d3" red="8f" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="TRÒ CHƠI"/>
+        <Property name="text" type="java.lang.String" value="TR&#xd2; CH&#x1a0;I"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -98,7 +82,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="d3" red="8f" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="HIỂN THỊ VÀ TRỢ NĂNG"/>
+        <Property name="text" type="java.lang.String" value="HI&#x1ec2;N TH&#x1eca; V&#xc0; TR&#x1ee2; N&#x102;NG"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -114,7 +98,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="ff" green="f0" red="ea" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Nhạc nền"/>
+        <Property name="text" type="java.lang.String" value="Nh&#x1ea1;c n&#x1ec1;n"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -130,7 +114,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Hiệu ứng âm thanh"/>
+        <Property name="text" type="java.lang.String" value="Hi&#x1ec7;u &#x1ee9;ng &#xe2;m thanh"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -146,7 +130,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Độ khó khi bắt đầu"/>
+        <Property name="text" type="java.lang.String" value="&#x110;&#x1ed9; kh&#xf3; khi b&#x1eaf;t &#x111;&#x1ea7;u"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -162,7 +146,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Bóng khối"/>
+        <Property name="text" type="java.lang.String" value="B&#xf3;ng kh&#x1ed1;i"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -178,7 +162,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Độ trễ giữ phím (DAS)"/>
+        <Property name="text" type="java.lang.String" value="&#x110;&#x1ed9; tr&#x1ec5; gi&#x1eef; ph&#xed;m (DAS)"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -194,7 +178,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Độ lặp khi giữ phím (ARR)"/>
+        <Property name="text" type="java.lang.String" value="&#x110;&#x1ed9; l&#x1eb7;p khi gi&#x1eef; ph&#xed;m (ARR)"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -210,7 +194,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Thiết lập bàn phím"/>
+        <Property name="text" type="java.lang.String" value="Thi&#x1ebf;t l&#x1ead;p b&#xe0;n ph&#xed;m"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -226,7 +210,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Lưới trong giếng"/>
+        <Property name="text" type="java.lang.String" value="L&#x1b0;&#x1edb;i trong gi&#x1ebf;ng"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -242,7 +226,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Toàn màn hình"/>
+        <Property name="text" type="java.lang.String" value="To&#xe0;n m&#xe0;n h&#xec;nh"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -258,7 +242,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Giảm chuyển động"/>
+        <Property name="text" type="java.lang.String" value="Gi&#x1ea3;m chuy&#x1ec3;n &#x111;&#x1ed9;ng"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -274,7 +258,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="d6" green="b3" red="a3" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Ký hiệu trên khối (mù màu)"/>
+        <Property name="text" type="java.lang.String" value="K&#xfd; hi&#x1ec7;u tr&#xea;n kh&#x1ed1;i (m&#xf9; m&#xe0;u)"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -325,7 +309,7 @@
           <Color blue="ff" green="f0" red="ea" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
-        <Property name="text" type="java.lang.String" value="THƯỜNG"/>
+        <Property name="text" type="java.lang.String" value="TH&#x1af;&#x1edc;NG"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -376,7 +360,7 @@
           <Color blue="ff" green="f0" red="ea" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="4"/>
-        <Property name="text" type="java.lang.String" value="TÙY CHỈNH"/>
+        <Property name="text" type="java.lang.String" value="T&#xd9;Y CH&#x1ec8;NH"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -392,7 +376,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="a8" green="80" red="6e" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Chọn"/>
+        <Property name="text" type="java.lang.String" value="Ch&#x1ecd;n"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -408,7 +392,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="a8" green="80" red="6e" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Đổi"/>
+        <Property name="text" type="java.lang.String" value="&#x110;&#x1ed5;i"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -424,7 +408,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="a8" green="80" red="6e" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Lưu"/>
+        <Property name="text" type="java.lang.String" value="L&#x1b0;u"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -440,7 +424,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="a8" green="80" red="6e" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Mặc định"/>
+        <Property name="text" type="java.lang.String" value="M&#x1eb7;c &#x111;&#x1ecb;nh"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
@@ -456,7 +440,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="a8" green="80" red="6e" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Hủy"/>
+        <Property name="text" type="java.lang.String" value="H&#x1ee7;y"/>
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">

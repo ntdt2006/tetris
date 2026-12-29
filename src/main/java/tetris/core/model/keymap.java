@@ -12,7 +12,7 @@ public class keymap {
     public static final String[] ten_viec = {"Sang trái", "Sang phải", "Xoay theo chiều kim đồng hồ", "Xoay ngược chiều",
         "Rơi nhanh", "Thả thẳng xuống", "Giữ khối"};
     public static final String[][] mac_dinh = {
-        {"LEFT", "A"}, {"RIGHT", "D"}, {"UP", "X"}, {"Z", "CONTROL"}, {"DOWN", "S"}, {"SPACE", "W"}, {"C", "SHIFT"}};
+        {"LEFT", "A"}, {"RIGHT", "D"}, {"UP", "W"}, {"Z", "CONTROL"}, {"DOWN", "S"}, {"SPACE", "X"}, {"C", "SHIFT"}};
     public static final java.util.Set<String> danh_rieng = java.util.Set.of("ESCAPE", "ENTER", "P", "F1", "N");
 
     public final String[][] phim = new String[viec.length][2];
@@ -80,16 +80,6 @@ public class keymap {
         }
         phim[i][1] = "";
         return true;
-    }
-
-    public java.util.Set<String> tat_ca() {
-        java.util.Set<String> s = new java.util.LinkedHashSet<>();
-        for (String[] p : phim) {
-            for (String x : p) {
-                if (!x.isEmpty()) s.add(x);
-            }
-        }
-        return s;
     }
 
     public String ra_chuoi() {

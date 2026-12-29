@@ -1,14 +1,15 @@
 package tetris.controller;
 
+import java.io.IOException;
 import tetris.core.model.setting;
 import tetris.infrastructure.audio.sound;
 import tetris.ui.screen.settings;
 import tetris.ui.theme.theme;
 
 /**
- * M07 - Controller màn Cài đặt: ↑/↓ chọn dòng, ←/→ đổi giá trị (xem trước ngay),
+ * M07 - Controller màn Cài đặt: ↑/↓ (W/S) chọn dòng, ←/→ (A/D) đổi giá trị (xem trước ngay),
  * ENTER lưu, ESC hủy thay đổi, R về mặc định. Ở dòng Thiết lập bàn phím, ENTER hoặc → mở màn đổi phím.
- * Dữ liệu nằm trong core/model/setting.
+ * Dữ liệu nằm trong core/model/setting; ENTER lưu qua infrastructure/persistence/setting_store (SQL Server, kèm tệp dự phòng).
  */
 public class ctrl_settings {
     private final settings man;
@@ -44,20 +45,21 @@ public class ctrl_settings {
     }
 
     private void gan_phim() {
-        theme.phim(man, "UP", () -> {
+        theme.phim_huong(man, "UP", () -> {
             sound.phat("menu_move");
             man.chon((man.dang_chon() + setting.so_dong - 1) % setting.so_dong);
         });
-        theme.phim(man, "DOWN", () -> {
+        theme.phim_huong(man, "DOWN", () -> {
             sound.phat("menu_move");
             man.chon((man.dang_chon() + 1) % setting.so_dong);
         });
-        theme.phim(man, "LEFT", () -> doi(-1));
-        theme.phim(man, "RIGHT", () -> {
+        theme.phim_huong(man, "LEFT", () -> doi(-1));
+        theme.phim_huong(man, "RIGHT", () -> {
             if (man.dang_chon() == setting.dong_phim) mo_phim();
             else doi(1);
         });
         theme.phim(man, "R", () -> {
+            if (dang_dong) return;
             m.mac_dinh();
             xem_truoc();
             sound.phat("reset");
@@ -70,6 +72,7 @@ public class ctrl_settings {
                 mo_phim();
                 return;
             }
+            if (!luu()) return;
             sound.phat("menu_select");
             man.loe();
             dong_sau(160);
@@ -96,6 +99,7 @@ public class ctrl_settings {
     }
 
     private void doi(int huong) {
+        if (dang_dong) return;
         int dong = man.dang_chon();
         boolean da_doi = m.doi(dong, huong);
         man.hien_gia_tri(m);
@@ -109,6 +113,18 @@ public class ctrl_settings {
         sound.phat("menu_select");
         man.bao_mo_phim();
         dk.mo_phim(m.phim);
+    }
+
+    private boolean luu() {
+        try {
+            dk.kho_cai_dat.luu(m);
+            return true;
+        } catch (IOException e) {
+            System.err.println("[CÀI ĐẶT] Không ghi được tệp cài đặt: " + e.getClass().getSimpleName());
+            sound.phat("error");
+            dk.khung.bao("Không lưu được cài đặt. Kiểm tra quyền ghi tệp.");
+            return false;
+        }
     }
 
     private void dong_sau(int ms) {

@@ -1,14 +1,22 @@
 package tetris.controller;
 
 import tetris.app;
+import tetris.core.model.matrix;
+import tetris.core.model.score;
+import tetris.core.model.setting;
 import tetris.infrastructure.audio.sound;
 import tetris.infrastructure.persistence.db;
-import tetris.core.model.setting;
+import tetris.infrastructure.persistence.setting_store;
 import tetris.ui.animation.effects;
 
+/**
+ * Controller gốc: tạo controller của từng màn, gắn bàn chơi (M02 matrix) và bảng điểm (M05 score) vào vòng lặp (M04),
+ * nạp cài đặt (M07) lúc mở game, chuyển màn, áp dụng cài đặt, phím N tắt/mở tiếng ở mọi màn.
+ */
 public class ctrl_app {
     public final app khung;
     public final setting cai_dat = new setting();
+    public final setting_store kho_cai_dat = setting_store.mac_dinh();
     public final ctrl_menu menu;
     public final ctrl_game choi;
     public final ctrl_leaderboard xep_hang;
@@ -20,8 +28,11 @@ public class ctrl_app {
 
     public ctrl_app(app khung) {
         this.khung = khung;
+        cai_dat.chep_tu(kho_cai_dat.nap_tep());
         menu = new ctrl_menu(khung.menu, this);
         choi = new ctrl_game(khung.choi, this);
+        choi.van.dat_ban_choi(new matrix(khung.choi.gieng(), () -> cai_dat.bong_khoi, choi.van::trang_thai));
+        choi.van.dat_bang_diem(new score());
         xep_hang = new ctrl_leaderboard(khung.xep_hang, this);
         huong_dan = new ctrl_help(khung.huong_dan, this);
         cai_dat_dk = new ctrl_settings(khung.cai_dat, cai_dat, this);
@@ -55,6 +66,17 @@ public class ctrl_app {
         ap_dung_cai_dat();
         menu.khi_mo();
         sound.nhac(sound.nhac_menu);
+        new Thread(() -> {
+            setting moi = kho_cai_dat.nap_db();
+            if (moi != null) {
+                java.awt.EventQueue.invokeLater(() -> {
+                    if (man_hien_tai.equals(app.man_menu)) {
+                        cai_dat.chep_tu(moi);
+                        ap_dung_cai_dat();
+                    }
+                });
+            }
+        }, "nap_cai_dat").start();
     }
 
     public void mo_man(String ten) {
@@ -110,6 +132,7 @@ public class ctrl_app {
         khung.dat_toan_man_hinh(cai_dat.toan_man_hinh);
         sound.dat_am_luong(cai_dat.hieu_ung);
         sound.dat_am_luong_nhac(cai_dat.nhac_nen);
+        if (choi.van.ban() instanceof matrix ban) ban.hien_lai();
     }
 
     public void nap_ky_luc() {

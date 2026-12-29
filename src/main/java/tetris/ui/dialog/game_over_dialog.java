@@ -1,21 +1,19 @@
 package tetris.ui.dialog;
 
-import tetris.app;
 import tetris.ui.theme.theme;
 
 /**
  * M04/M06 - Hộp Game Over: điểm, level, hàng, thời gian, số Tetris.
  * Nếu vào top 10 thì hiện ô nhập tên và mục Lưu điểm. dat_du_lieu: đưa số liệu vào hộp.
- * Giao diện sửa trong game_over_dialog.form.
  */
 public class game_over_dialog extends javax.swing.JPanel {
     public static final int toi_da_ten = 12;
     private int y_muc_dau = 424, hang_xep = 1;
     private boolean ky_luc = true;
-    private final StringBuilder ten = new StringBuilder();
+    private final javax.swing.JTextField o_go = new javax.swing.JTextField();
+    private Runnable khi_them = () -> { }, khi_xoa = () -> { }, khi_loi = () -> { };
     private javax.swing.JComponent[] phan_tren;
     private final java.util.Map<javax.swing.JComponent, java.awt.Point> vi_tri_goc = new java.util.HashMap<>();
-    private final javax.swing.Timer nhap_nhay;
 
     public game_over_dialog() {
         initComponents();
@@ -41,7 +39,78 @@ public class game_over_dialog extends javax.swing.JPanel {
         for (javax.swing.JComponent l : phan_tren) vi_tri_goc.put(l, l.getLocation());
         for (javax.swing.JLabel l : muc) vi_tri_goc.put(l, l.getLocation());
         for (javax.swing.JLabel l : phim_muc) vi_tri_goc.put(l, l.getLocation());
-        nhap_nhay = new javax.swing.Timer(500, e -> lbl_con_tro.setVisible(ky_luc && !lbl_con_tro.isVisible()));
+        tao_o_go();
+    }
+
+    private void tao_o_go() {
+        o_go.setFont(lbl_ten.getFont());
+        o_go.setForeground(lbl_ten.getForeground());
+        o_go.setCaretColor(lbl_con_tro.getBackground());
+        o_go.setSelectionColor(tetris.ui.theme.gfx.alpha(lbl_con_tro.getBackground(), 0.35));
+        o_go.setSelectedTextColor(lbl_ten.getForeground());
+        o_go.setOpaque(false);
+        o_go.setBorder(null);
+        o_go.setFocusTraversalKeysEnabled(false);
+        for (String phim : new String[]{"UP", "DOWN", "KP_UP", "KP_DOWN", "shift UP", "shift DOWN"}) {
+            o_go.getInputMap().put(javax.swing.KeyStroke.getKeyStroke(phim), "none");
+        }
+        o_go.setBounds(lbl_ten.getX(), lbl_ten.getY(), lbl_dem_chu.getX() - lbl_ten.getX() - 8, lbl_ten.getHeight());
+        ((javax.swing.text.AbstractDocument) o_go.getDocument()).setDocumentFilter(new javax.swing.text.DocumentFilter() {
+            @Override
+            public void insertString(FilterBypass fb, int vi_tri, String chu, javax.swing.text.AttributeSet a)
+                    throws javax.swing.text.BadLocationException {
+                replace(fb, vi_tri, 0, chu, a);
+            }
+
+            @Override
+            public void replace(FilterBypass fb, int vi_tri, int dai, String chu, javax.swing.text.AttributeSet a)
+                    throws javax.swing.text.BadLocationException {
+                String moi = chu == null ? "" : java.text.Normalizer.normalize(chu, java.text.Normalizer.Form.NFC);
+                boolean hop_le = moi.codePoints().allMatch(c -> Character.isLetterOrDigit(c) || c == ' ' || c == '_' || c == '-');
+                if (!hop_le || fb.getDocument().getLength() - dai + moi.length() > toi_da_ten) {
+                    bao_qua_dai();
+                    return;
+                }
+                fb.replace(vi_tri, dai, moi, a);
+            }
+        });
+        o_go.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                cap_nhat_ten();
+                o_nhap.loe();
+                khi_them.run();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                cap_nhat_ten();
+                khi_xoa.run();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        lbl_ten.setVisible(false);
+        lbl_con_tro.setVisible(false);
+        add(o_go, 0);
+    }
+
+    public void khi_go(Runnable them, Runnable xoa, Runnable loi) {
+        khi_them = them;
+        khi_xoa = xoa;
+        khi_loi = loi;
+    }
+
+    public boolean dang_go() {
+        return ky_luc && isVisible() && o_go.isFocusOwner();
+    }
+
+    private void bao_qua_dai() {
+        khi_loi.run();
+        tetris.ui.animation.effects.nhay_mau(lbl_dem_chu, theme.nguy_hiem, 520);
+        tetris.ui.animation.effects.rung(lbl_dem_chu, 3, 220);
     }
 
     int so_muc() {
@@ -51,8 +120,7 @@ public class game_over_dialog extends javax.swing.JPanel {
     public void bao_thieu_ten() {
         o_nhap.bao_loi();
         tetris.ui.animation.effects.rung(o_nhap, 6, 320);
-        tetris.ui.animation.effects.rung(lbl_ten, 6, 320);
-        tetris.ui.animation.effects.rung(lbl_con_tro, 6, 320);
+        tetris.ui.animation.effects.rung(o_go, 6, 320);
         tetris.ui.animation.effects.nhay_mau(lbl_nhan_ten, theme.nguy_hiem, 620);
     }
 
@@ -65,11 +133,11 @@ public class game_over_dialog extends javax.swing.JPanel {
     }
 
     public String ten() {
-        return ten.toString().trim();
+        return o_go.getText().trim();
     }
 
     public int so_ky_tu() {
-        return ten.length();
+        return o_go.getDocument().getLength();
     }
 
     public String muc_dang_chon() {
@@ -86,7 +154,7 @@ public class game_over_dialog extends javax.swing.JPanel {
             l.setLocation(p.x, p.y + lech);
         }
         for (javax.swing.JComponent c : new javax.swing.JComponent[]{lbl_ky_luc, nen_ky_luc, lbl_nhan_ten, o_nhap,
-            lbl_ten, lbl_con_tro, lbl_dem_chu, lbl_muc_2, lbl_phim_muc_2}) {
+            o_go, lbl_dem_chu, lbl_muc_2, lbl_phim_muc_2}) {
             c.setVisible(ky_luc);
         }
         lbl_diem.setText(diem);
@@ -107,11 +175,14 @@ public class game_over_dialog extends javax.swing.JPanel {
             lbl_thieu.setText("");
             thanh_top.setVisible(false);
             nen_thanh_top.setVisible(false);
-            ten.setLength(0);
-            ten.append(ten_goi_y == null ? "" : ten_goi_y);
+            Runnable them = khi_them, xoa = khi_xoa;
+            khi_them = () -> { };
+            khi_xoa = () -> { };
+            o_go.setText(ten_goi_y == null ? "" : ten_goi_y);
+            khi_them = them;
+            khi_xoa = xoa;
             cap_nhat_ten();
             y_muc_dau = 424;
-            nhap_nhay.restart();
         } else {
             hop.dat_mau("nguy_hiem");
             hop.setBounds(80, 46, 640, 629);
@@ -122,7 +193,6 @@ public class game_over_dialog extends javax.swing.JPanel {
             thanh_top.setSize((int) Math.round(382.0 * diem_so / Math.max(1, diem_so + thieu)), 4);
             nen_thanh_top.setVisible(true);
             y_muc_dau = 434;
-            nhap_nhay.stop();
         }
         for (javax.swing.JLabel l : muc) {
             java.awt.Point p = vi_tri_goc.get(l);
@@ -135,31 +205,29 @@ public class game_over_dialog extends javax.swing.JPanel {
         repaint();
     }
 
+    public void bao_khong_luu() {
+        lbl_thieu.setText("Chưa kết nối được SQL Server, ván này không được lưu");
+        thanh_top.setVisible(false);
+        nen_thanh_top.setVisible(false);
+    }
+
     public void go_chu(char c) {
-        if (ten.length() < toi_da_ten) {
-            ten.append(c);
-            cap_nhat_ten();
-            o_nhap.loe();
-            tetris.ui.animation.effects.nhay_mau(lbl_ten, theme.nhan_bang, 220);
-        } else {
-            tetris.ui.animation.effects.nhay_mau(lbl_dem_chu, theme.nguy_hiem, 520);
-            tetris.ui.animation.effects.rung(lbl_dem_chu, 3, 220);
-        }
+        o_go.setCaretPosition(so_ky_tu());
+        o_go.replaceSelection(String.valueOf(c));
     }
 
     public void xoa_chu() {
-        if (ky_luc && ten.length() > 0) {
-            ten.setLength(ten.length() - 1);
-            cap_nhat_ten();
-            o_nhap.loe();
+        if (ky_luc && so_ky_tu() > 0) {
+            try {
+                o_go.getDocument().remove(so_ky_tu() - 1, 1);
+            } catch (javax.swing.text.BadLocationException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 
     private void cap_nhat_ten() {
-        lbl_ten.setText(ten.toString());
-        int rong = lbl_ten.getFontMetrics(lbl_ten.getFont()).stringWidth(ten.toString());
-        lbl_con_tro.setLocation(lbl_ten.getX() + rong + 2, lbl_con_tro.getY());
-        lbl_dem_chu.setText(ten.length() + "/" + toi_da_ten);
+        lbl_dem_chu.setText(so_ky_tu() + "/" + toi_da_ten);
         lbl_muc_0.setForeground(ten().isEmpty() ? theme.chu_3 : (dang_chon() == 0 ? theme.chu_1 : theme.chu_2));
     }
 
@@ -207,6 +275,7 @@ public class game_over_dialog extends javax.swing.JPanel {
     public void mo() {
         chon(0);
         setVisible(true);
+        if (ky_luc) javax.swing.SwingUtilities.invokeLater(o_go::requestFocusInWindow);
         if (!tetris.ui.animation.effects.giam_chuyen_dong()) {
             mo_luc = System.currentTimeMillis();
             do_hien = 0f;

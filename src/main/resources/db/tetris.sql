@@ -55,9 +55,12 @@ go
 if object_id('dbo.setting', 'u') is null
 create table dbo.setting (
     name varchar(30) not null primary key,
-    value nvarchar(50) not null,
+    value nvarchar(500) not null,
     updated_at datetime2(0) not null default sysdatetime()
 );
+go
+if col_length('dbo.setting', 'value') < 1000
+    alter table dbo.setting alter column value nvarchar(500) not null;
 go
 
 -- 2. data
@@ -180,7 +183,7 @@ go
 -- lưu cài đặt
 create or alter procedure dbo.sp_save_setting
     @name varchar(30),
-    @value nvarchar(50)
+    @value nvarchar(500)
 as
 begin
     set nocount on;

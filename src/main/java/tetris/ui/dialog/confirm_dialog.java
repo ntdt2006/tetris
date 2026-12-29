@@ -1,6 +1,5 @@
 package tetris.ui.dialog;
 
-import tetris.app;
 import tetris.ui.theme.theme;
 
 public class confirm_dialog extends javax.swing.JPanel {

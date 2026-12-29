@@ -6,8 +6,8 @@ import tetris.ui.screen.menu;
 import tetris.ui.theme.theme;
 
 /**
- * M01 - Controller màn Menu: ↑/↓ chọn mục, ENTER mở màn,
- * phím tắt H / F1 / S, ESC hỏi thoát game.
+ * M01 - Controller màn Menu: ↑/↓ hoặc W/S chọn mục, ENTER mở màn,
+ * phím tắt H / F1 / O, ESC hỏi thoát game.
  */
 public class ctrl_menu {
     private static final String[] man_cua_muc = {app.man_choi, app.man_xep_hang, app.man_huong_dan, app.man_cai_dat};
@@ -31,12 +31,12 @@ public class ctrl_menu {
     }
 
     private void gan_phim() {
-        theme.phim(man, "UP", () -> {
+        theme.phim_huong(man, "UP", () -> {
             sound.phat("menu_move");
             if (dang_hoi()) man.hoi_thoat.len();
             else man.chon((man.dang_chon() + 4) % 5);
         });
-        theme.phim(man, "DOWN", () -> {
+        theme.phim_huong(man, "DOWN", () -> {
             sound.phat("menu_move");
             if (dang_hoi()) man.hoi_thoat.xuong();
             else man.chon((man.dang_chon() + 1) % 5);
@@ -48,7 +48,7 @@ public class ctrl_menu {
         });
         theme.phim(man, "H", () -> { if (!dang_hoi()) chon_muc(1); });
         theme.phim(man, "F1", () -> { if (!dang_hoi()) chon_muc(2); });
-        theme.phim(man, "S", () -> { if (!dang_hoi()) chon_muc(3); });
+        theme.phim(man, "O", () -> { if (!dang_hoi()) chon_muc(3); });
         theme.phim(man, "ESCAPE", () -> {
             if (dang_hoi()) dong_hoi();
             else chon_muc(4);

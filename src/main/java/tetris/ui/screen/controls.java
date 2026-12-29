@@ -144,6 +144,7 @@ public class controls extends javax.swing.JPanel {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+
         lbl_1 = new javax.swing.JLabel();
         lbl_2 = new javax.swing.JLabel();
         lbl_3 = new javax.swing.JLabel();
@@ -289,7 +290,6 @@ public class controls extends javax.swing.JPanel {
         lbl_o_0_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_0_0.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_0_0.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_0_0.setText("");
         add(lbl_o_0_0);
         lbl_o_0_0.setBounds(470, 154, 120, 26);
 
@@ -303,14 +303,12 @@ public class controls extends javax.swing.JPanel {
         lbl_o_0_1.setText("A");
         add(lbl_o_0_1);
         lbl_o_0_1.setBounds(610, 154, 120, 26);
-
         add(o_0_1);
         o_0_1.setBounds(610, 152, 120, 30);
 
         lbl_o_1_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_1_0.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_1_0.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_1_0.setText("");
         add(lbl_o_1_0);
         lbl_o_1_0.setBounds(470, 204, 120, 26);
 
@@ -324,14 +322,12 @@ public class controls extends javax.swing.JPanel {
         lbl_o_1_1.setText("D");
         add(lbl_o_1_1);
         lbl_o_1_1.setBounds(610, 204, 120, 26);
-
         add(o_1_1);
         o_1_1.setBounds(610, 202, 120, 30);
 
         lbl_o_2_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_2_0.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_2_0.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_2_0.setText("");
         add(lbl_o_2_0);
         lbl_o_2_0.setBounds(470, 254, 120, 26);
 
@@ -342,10 +338,9 @@ public class controls extends javax.swing.JPanel {
         lbl_o_2_1.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_2_1.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_2_1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_2_1.setText("X");
+        lbl_o_2_1.setText("W");
         add(lbl_o_2_1);
         lbl_o_2_1.setBounds(610, 254, 120, 26);
-
         add(o_2_1);
         o_2_1.setBounds(610, 252, 120, 30);
 
@@ -355,7 +350,6 @@ public class controls extends javax.swing.JPanel {
         lbl_o_3_0.setText("Z");
         add(lbl_o_3_0);
         lbl_o_3_0.setBounds(470, 304, 120, 26);
-
         add(o_3_0);
         o_3_0.setBounds(470, 302, 120, 30);
 
@@ -365,14 +359,12 @@ public class controls extends javax.swing.JPanel {
         lbl_o_3_1.setText("CTRL");
         add(lbl_o_3_1);
         lbl_o_3_1.setBounds(610, 304, 120, 26);
-
         add(o_3_1);
         o_3_1.setBounds(610, 302, 120, 30);
 
         lbl_o_4_0.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_4_0.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_4_0.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_4_0.setText("");
         add(lbl_o_4_0);
         lbl_o_4_0.setBounds(470, 354, 120, 26);
 
@@ -386,7 +378,6 @@ public class controls extends javax.swing.JPanel {
         lbl_o_4_1.setText("S");
         add(lbl_o_4_1);
         lbl_o_4_1.setBounds(610, 354, 120, 26);
-
         add(o_4_1);
         o_4_1.setBounds(610, 352, 120, 30);
 
@@ -396,17 +387,15 @@ public class controls extends javax.swing.JPanel {
         lbl_o_5_0.setText("SPACE");
         add(lbl_o_5_0);
         lbl_o_5_0.setBounds(470, 404, 120, 26);
-
         add(o_5_0);
         o_5_0.setBounds(470, 402, 120, 30);
 
         lbl_o_5_1.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_o_5_1.setForeground(new java.awt.Color(234, 240, 255));
         lbl_o_5_1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_o_5_1.setText("W");
+        lbl_o_5_1.setText("X");
         add(lbl_o_5_1);
         lbl_o_5_1.setBounds(610, 404, 120, 26);
-
         add(o_5_1);
         o_5_1.setBounds(610, 402, 120, 30);
 
@@ -416,7 +405,6 @@ public class controls extends javax.swing.JPanel {
         lbl_o_6_0.setText("C");
         add(lbl_o_6_0);
         lbl_o_6_0.setBounds(470, 454, 120, 26);
-
         add(o_6_0);
         o_6_0.setBounds(470, 452, 120, 30);
 
@@ -426,7 +414,6 @@ public class controls extends javax.swing.JPanel {
         lbl_o_6_1.setText("SHIFT");
         add(lbl_o_6_1);
         lbl_o_6_1.setBounds(610, 454, 120, 26);
-
         add(o_6_1);
         o_6_1.setBounds(610, 452, 120, 30);
 
@@ -492,7 +479,6 @@ public class controls extends javax.swing.JPanel {
         lbl_phim_5.setText("ENTER");
         add(lbl_phim_5);
         lbl_phim_5.setBounds(360, 667, 72, 26);
-
         add(phim_5);
         phim_5.setBounds(370, 668, 52, 26);
 
@@ -508,7 +494,6 @@ public class controls extends javax.swing.JPanel {
         lbl_phim_6.setText("DEL");
         add(lbl_phim_6);
         lbl_phim_6.setBounds(460, 667, 60, 26);
-
         add(phim_6);
         phim_6.setBounds(470, 668, 40, 26);
 
@@ -524,7 +509,6 @@ public class controls extends javax.swing.JPanel {
         lbl_phim_7.setText("R");
         add(lbl_phim_7);
         lbl_phim_7.setBounds(548, 667, 60, 26);
-
         add(phim_7);
         phim_7.setBounds(558, 668, 40, 26);
 
@@ -540,7 +524,6 @@ public class controls extends javax.swing.JPanel {
         lbl_phim_8.setText("ESC");
         add(lbl_phim_8);
         lbl_phim_8.setBounds(668, 667, 60, 26);
-
         add(phim_8);
         phim_8.setBounds(678, 668, 40, 26);
 
@@ -552,11 +535,40 @@ public class controls extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private tetris.ui.component.highlight khung_chon;
     private javax.swing.JLabel lbl_1;
+    private javax.swing.JLabel lbl_10;
+    private javax.swing.JLabel lbl_11;
+    private javax.swing.JLabel lbl_12;
+    private javax.swing.JLabel lbl_13;
     private javax.swing.JLabel lbl_2;
     private javax.swing.JLabel lbl_3;
     private javax.swing.JLabel lbl_4;
     private javax.swing.JLabel lbl_5;
+    private javax.swing.JLabel lbl_6;
+    private javax.swing.JLabel lbl_7;
+    private javax.swing.JLabel lbl_8;
+    private javax.swing.JLabel lbl_9;
+    private javax.swing.JLabel lbl_gach;
+    private javax.swing.JLabel lbl_o_0_0;
+    private javax.swing.JLabel lbl_o_0_1;
+    private javax.swing.JLabel lbl_o_1_0;
+    private javax.swing.JLabel lbl_o_1_1;
+    private javax.swing.JLabel lbl_o_2_0;
+    private javax.swing.JLabel lbl_o_2_1;
+    private javax.swing.JLabel lbl_o_3_0;
+    private javax.swing.JLabel lbl_o_3_1;
+    private javax.swing.JLabel lbl_o_4_0;
+    private javax.swing.JLabel lbl_o_4_1;
+    private javax.swing.JLabel lbl_o_5_0;
+    private javax.swing.JLabel lbl_o_5_1;
+    private javax.swing.JLabel lbl_o_6_0;
+    private javax.swing.JLabel lbl_o_6_1;
+    private javax.swing.JLabel lbl_phim_5;
+    private javax.swing.JLabel lbl_phim_6;
+    private javax.swing.JLabel lbl_phim_7;
+    private javax.swing.JLabel lbl_phim_8;
+    private javax.swing.JLabel lbl_thong_bao;
     private javax.swing.JLabel lbl_viec_0;
     private javax.swing.JLabel lbl_viec_1;
     private javax.swing.JLabel lbl_viec_2;
@@ -564,56 +576,27 @@ public class controls extends javax.swing.JPanel {
     private javax.swing.JLabel lbl_viec_4;
     private javax.swing.JLabel lbl_viec_5;
     private javax.swing.JLabel lbl_viec_6;
-    private javax.swing.JLabel lbl_o_0_0;
     private tetris.ui.component.key o_0_0;
-    private javax.swing.JLabel lbl_o_0_1;
     private tetris.ui.component.key o_0_1;
-    private javax.swing.JLabel lbl_o_1_0;
     private tetris.ui.component.key o_1_0;
-    private javax.swing.JLabel lbl_o_1_1;
     private tetris.ui.component.key o_1_1;
-    private javax.swing.JLabel lbl_o_2_0;
     private tetris.ui.component.key o_2_0;
-    private javax.swing.JLabel lbl_o_2_1;
     private tetris.ui.component.key o_2_1;
-    private javax.swing.JLabel lbl_o_3_0;
     private tetris.ui.component.key o_3_0;
-    private javax.swing.JLabel lbl_o_3_1;
     private tetris.ui.component.key o_3_1;
-    private javax.swing.JLabel lbl_o_4_0;
     private tetris.ui.component.key o_4_0;
-    private javax.swing.JLabel lbl_o_4_1;
     private tetris.ui.component.key o_4_1;
-    private javax.swing.JLabel lbl_o_5_0;
     private tetris.ui.component.key o_5_0;
-    private javax.swing.JLabel lbl_o_5_1;
     private tetris.ui.component.key o_5_1;
-    private javax.swing.JLabel lbl_o_6_0;
     private tetris.ui.component.key o_6_0;
-    private javax.swing.JLabel lbl_o_6_1;
     private tetris.ui.component.key o_6_1;
-    private javax.swing.JLabel lbl_gach;
-    private tetris.ui.component.highlight khung_chon;
-    private javax.swing.JLabel lbl_thong_bao;
-    private javax.swing.JLabel lbl_6;
-    private javax.swing.JLabel lbl_7;
     private tetris.ui.component.key phim_1;
     private tetris.ui.component.key phim_2;
-    private javax.swing.JLabel lbl_8;
     private tetris.ui.component.key phim_3;
     private tetris.ui.component.key phim_4;
-    private javax.swing.JLabel lbl_9;
-    private javax.swing.JLabel lbl_phim_5;
     private tetris.ui.component.key phim_5;
-    private javax.swing.JLabel lbl_10;
-    private javax.swing.JLabel lbl_phim_6;
     private tetris.ui.component.key phim_6;
-    private javax.swing.JLabel lbl_11;
-    private javax.swing.JLabel lbl_phim_7;
     private tetris.ui.component.key phim_7;
-    private javax.swing.JLabel lbl_12;
-    private javax.swing.JLabel lbl_phim_8;
     private tetris.ui.component.key phim_8;
-    private javax.swing.JLabel lbl_13;
     // End of variables declaration//GEN-END:variables
 }

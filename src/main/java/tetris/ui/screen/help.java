@@ -478,7 +478,7 @@ public class help extends javax.swing.JPanel {
         lbl_49.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_49.setForeground(new java.awt.Color(110, 128, 168));
         lbl_49.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_49.setText("X");
+        lbl_49.setText("W");
         add(lbl_49);
         lbl_49.setBounds(318, 166, 70, 26);
 
@@ -499,7 +499,7 @@ public class help extends javax.swing.JPanel {
         lbl_52.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_52.setForeground(new java.awt.Color(110, 128, 168));
         lbl_52.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_52.setText("W");
+        lbl_52.setText("X");
         add(lbl_52);
         lbl_52.setBounds(318, 286, 70, 26);
 

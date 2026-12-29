@@ -147,6 +147,7 @@ public class menu extends javax.swing.JPanel {
             e.getKey().setForeground(new java.awt.Color(r, g, x));
             xong = false;
         }
+        if (!xong && khung_chon.isVisible()) khung_chon.repaint();
         if (xong) nhip_mau.stop();
     }
 
@@ -286,7 +287,7 @@ public class menu extends javax.swing.JPanel {
         lbl_phim_muc_3.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_3.setForeground(new java.awt.Color(110, 128, 168));
         lbl_phim_muc_3.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_phim_muc_3.setText("S");
+        lbl_phim_muc_3.setText("O");
         add(lbl_phim_muc_3);
         lbl_phim_muc_3.setBounds(462, 501, 100, 26);
 

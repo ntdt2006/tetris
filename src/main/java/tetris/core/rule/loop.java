@@ -123,6 +123,10 @@ public class loop {
         this.do_kho = Math.max(0, Math.min(level_dau.length - 1, do_kho));
     }
 
+    public int do_kho() {
+        return do_kho;
+    }
+
     public ban_choi ban() {
         return ban;
     }
@@ -222,6 +226,10 @@ public class loop {
         if (ban == null || da_giu || !dang_choi()) return;
         ban.giu();
         da_giu = true;
+        if (ban.loai_khoi() == 0) {
+            ket_thuc();
+            return;
+        }
         nghe.khi_khoi_moi();
         nghe.khi_doi_hang_cho();
     }

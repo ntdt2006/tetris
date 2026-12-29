@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,7 +13,10 @@ import java.util.List;
  * Kết nối SQL Server; thông tin kết nối đọc từ file db.properties ở thư mục project.
  * Hai cách đăng nhập: tài khoản + mật khẩu (mặc định), hoặc Windows Authentication khi đặt dang_nhap_windows=true
  * (chỉ trên Windows, cần file mssql-jdbc_auth-*.x64.dll ở thư mục project).
- * Đọc: ky_luc (kỷ lục số 1), bang_xep_hang (top 10 để hiển thị), diem_top (điểm top 10 dạng số).
+ * Đọc: ky_luc (kỷ lục số 1), bang_xep_hang (top 10 để hiển thị), diem_top (điểm top 10 dạng số, null khi mất kết nối), doc_cai_dat.
+ * Mất kết nối thì các lần đọc trả về rỗng, sau 15 giây sẽ thử kết nối lại.
+ * Ghi (M06, M07): luu_van (sp_save_game lúc Game Over), luu_ten (sp_save_score khi nhập tên),
+ * luu_diem (cả hai trong một giao dịch, dùng khi lúc Game Over chưa ghi được ván), ghi_cai_dat (sp_save_setting).
  */
 public final class db {
     public static final String file_cau_hinh = "db.properties";
@@ -54,16 +58,22 @@ public final class db {
         {"sp_clear_leaderboard", "p"}, {"sp_save_setting", "p"}
     };
 
+    private static final long thu_lai_sau_ms = 15000;
     private static Boolean san_sang;
+    private static long lan_kiem_tra;
 
     private db() {
     }
 
     public static synchronized boolean dung_db() {
-        if (san_sang == null && !dung_sql_server) {
-            san_sang = false;
+        if (!dung_sql_server) {
+            return false;
+        }
+        if (Boolean.FALSE.equals(san_sang) && System.currentTimeMillis() - lan_kiem_tra > thu_lai_sau_ms) {
+            san_sang = null;
         }
         if (san_sang == null) {
+            lan_kiem_tra = System.currentTimeMillis();
             try {
                 kiem_tra();
                 san_sang = true;
@@ -89,6 +99,7 @@ public final class db {
     public static synchronized void bao_loi(SQLException e) {
         System.err.println("[CSDL] Lỗi truy vấn: " + e.getMessage());
         san_sang = false;
+        lan_kiem_tra = System.currentTimeMillis();
     }
 
     private static void kiem_tra() throws SQLException {
@@ -161,7 +172,7 @@ public final class db {
 
     public static long[] diem_top() {
         if (!dung_db()) {
-            return new long[0];
+            return null;
         }
         List<Long> ds = new ArrayList<>();
         try (Connection c = mo(); Statement st = c.createStatement();
@@ -171,6 +182,7 @@ public final class db {
             }
         } catch (SQLException e) {
             bao_loi(e);
+            return null;
         }
         return ds.stream().mapToLong(Long::longValue).toArray();
     }
@@ -185,6 +197,143 @@ public final class db {
         } catch (SQLException e) {
             bao_loi(e);
             return false;
+        }
+    }
+
+    public static int luu_van(result van) throws SQLException {
+        java.util.Objects.requireNonNull(van, "Thiếu kết quả ván chơi");
+        try (Connection c = mo_de_ghi()) {
+            int ma_van = goi_luu_van(c, van);
+            da_ghi_duoc();
+            return ma_van;
+        }
+    }
+
+    public static int luu_ten(int ma_van, String ten) throws SQLException {
+        String ten_luu = ten_hop_le(ten);
+        try (Connection c = mo_de_ghi()) {
+            int hang = goi_luu_ten(c, ma_van, ten_luu);
+            da_ghi_duoc();
+            return hang;
+        }
+    }
+
+    public static int luu_diem(String ten, result van) throws SQLException {
+        String ten_luu = ten_hop_le(ten);
+        java.util.Objects.requireNonNull(van, "Thiếu kết quả ván chơi");
+        try (Connection c = mo_de_ghi()) {
+            c.setAutoCommit(false);
+            try {
+                int hang = goi_luu_ten(c, goi_luu_van(c, van), ten_luu);
+                c.commit();
+                da_ghi_duoc();
+                return hang;
+            } catch (SQLException e) {
+                try {
+                    c.rollback();
+                } catch (SQLException loi_hoan_tac) {
+                    e.addSuppressed(loi_hoan_tac);
+                }
+                throw e;
+            }
+        }
+    }
+
+    public static luu_cai_dat doc_cai_dat() {
+        if (!dung_db()) {
+            return null;
+        }
+        java.util.Map<String, String> b = new java.util.LinkedHashMap<>();
+        long luc = 0;
+        try (Connection c = mo(); Statement st = c.createStatement();
+                ResultSet rs = st.executeQuery("select name, value, updated_at from dbo.setting")) {
+            while (rs.next()) {
+                b.put(rs.getString("name"), rs.getString("value"));
+                java.sql.Timestamp t = rs.getTimestamp("updated_at");
+                if (t != null) {
+                    luc = Math.max(luc, t.getTime());
+                }
+            }
+            return new luu_cai_dat(b, luc);
+        } catch (SQLException e) {
+            bao_loi(e);
+            return null;
+        }
+    }
+
+    public static void ghi_cai_dat(java.util.Map<String, String> b) throws SQLException {
+        try (Connection c = mo_de_ghi()) {
+            c.setAutoCommit(false);
+            try (var ghi = c.prepareCall("{call dbo.sp_save_setting(?, ?)}")) {
+                for (java.util.Map.Entry<String, String> m : b.entrySet()) {
+                    ghi.setString(1, m.getKey());
+                    ghi.setNString(2, m.getValue());
+                    ghi.setQueryTimeout(5);
+                    ghi.execute();
+                }
+                c.commit();
+                da_ghi_duoc();
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+
+    public record luu_cai_dat(java.util.Map<String, String> gia_tri, long luc_ms) {
+    }
+
+    private static String ten_hop_le(String ten) {
+        String ten_luu = ten == null ? "" : ten.strip();
+        if (ten_luu.isBlank() || ten_luu.length() > 12 || ten_luu.codePoints().anyMatch(
+                c -> !Character.isLetterOrDigit(c) && c != ' ' && c != '_' && c != '-')) {
+            throw new IllegalArgumentException("Tên phải có từ 1 đến 12 ký tự hợp lệ");
+        }
+        return ten_luu;
+    }
+
+    private static Connection mo_de_ghi() throws SQLException {
+        if (!dung_sql_server) {
+            throw new SQLException("SQL Server đã tắt trong db.properties", "08001");
+        }
+        return mo();
+    }
+
+    private static synchronized void da_ghi_duoc() {
+        if (Boolean.FALSE.equals(san_sang)) {
+            san_sang = null;
+        }
+    }
+
+    private static int goi_luu_van(Connection c, result van) throws SQLException {
+        try (var ghi = c.prepareCall("{call dbo.sp_save_game(?, ?, ?, ?, ?, ?, ?, ?, ?)}")) {
+            ghi.setInt(1, van.do_kho());
+            ghi.setInt(2, van.level_dau());
+            ghi.setLong(3, van.diem());
+            ghi.setInt(4, van.level());
+            ghi.setInt(5, van.so_hang());
+            ghi.setInt(6, van.so_tetris());
+            ghi.setInt(7, van.combo_lon_nhat());
+            ghi.setInt(8, van.thoi_gian_giay());
+            ghi.registerOutParameter(9, Types.INTEGER);
+            ghi.setQueryTimeout(5);
+            ghi.execute();
+            int ma_van = ghi.getInt(9);
+            if (ma_van < 1) throw new SQLException("SQL Server không trả mã ván chơi");
+            return ma_van;
+        }
+    }
+
+    private static int goi_luu_ten(Connection c, int ma_van, String ten) throws SQLException {
+        try (var ghi = c.prepareCall("{call dbo.sp_save_score(?, ?, ?)}")) {
+            ghi.setInt(1, ma_van);
+            ghi.setNString(2, ten);
+            ghi.registerOutParameter(3, Types.INTEGER);
+            ghi.setQueryTimeout(5);
+            ghi.execute();
+            int hang = ghi.getInt(3);
+            if (hang < 1) throw new SQLException("SQL Server không trả hạng");
+            return hang;
         }
     }
 

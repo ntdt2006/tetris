@@ -1,6 +1,5 @@
 package tetris.ui.dialog;
 
-import tetris.app;
 import tetris.ui.theme.theme;
 
 /**
@@ -219,7 +218,7 @@ public class pause_dialog extends javax.swing.JPanel {
         lbl_phim_muc_2.setFont(new java.awt.Font("Chakra Petch SemiBold", 0, 12)); // NOI18N
         lbl_phim_muc_2.setForeground(new java.awt.Color(110, 128, 168));
         lbl_phim_muc_2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lbl_phim_muc_2.setText("S");
+        lbl_phim_muc_2.setText("O");
         add(lbl_phim_muc_2);
         lbl_phim_muc_2.setBounds(453, 438, 100, 26);
 
