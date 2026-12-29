@@ -5,9 +5,6 @@ import tetris.ui.theme.theme;
 /**
  * M04/M06 - Hộp Game Over: điểm, level, hàng, thời gian, số Tetris.
  * Nếu vào top 10 thì hiện ô nhập tên và mục Lưu điểm. dat_du_lieu: đưa số liệu vào hộp.
- * Ô nhập tên là JTextField (o_go) đặt đè lên lbl_ten để gõ được tiếng Việt qua bộ gõ của hệ điều hành;
- * chỉ nhận chữ, số, khoảng trắng, _ và -, tối đa 12 ký tự. khi_go: báo cho controller để phát âm thanh.
- * Giao diện sửa trong game_over_dialog.form.
  */
 public class game_over_dialog extends javax.swing.JPanel {
     public static final int toi_da_ten = 12;
@@ -54,6 +51,9 @@ public class game_over_dialog extends javax.swing.JPanel {
         o_go.setOpaque(false);
         o_go.setBorder(null);
         o_go.setFocusTraversalKeysEnabled(false);
+        for (String phim : new String[]{"UP", "DOWN", "KP_UP", "KP_DOWN", "shift UP", "shift DOWN"}) {
+            o_go.getInputMap().put(javax.swing.KeyStroke.getKeyStroke(phim), "none");
+        }
         o_go.setBounds(lbl_ten.getX(), lbl_ten.getY(), lbl_dem_chu.getX() - lbl_ten.getX() - 8, lbl_ten.getHeight());
         ((javax.swing.text.AbstractDocument) o_go.getDocument()).setDocumentFilter(new javax.swing.text.DocumentFilter() {
             @Override

@@ -147,6 +147,7 @@ public class menu extends javax.swing.JPanel {
             e.getKey().setForeground(new java.awt.Color(r, g, x));
             xong = false;
         }
+        if (!xong && khung_chon.isVisible()) khung_chon.repaint();
         if (xong) nhip_mau.stop();
     }
 

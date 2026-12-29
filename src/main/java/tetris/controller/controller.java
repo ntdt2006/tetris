@@ -12,7 +12,6 @@ import javax.swing.Timer;
 /**
  * M03 - Điều khiển khối bằng bàn phím.
  * Phím của 7 thao tác lấy từ core/model/keymap (đổi được ở màn Thiết lập bàn phím);
- * mặc định ←/→ hoặc A/D di chuyển, ↑/X xoay phải, Z/Ctrl xoay trái, ↓/S rơi nhanh, SPACE/W thả thẳng, C/Shift giữ khối.
  */
 public class controller {
 
@@ -226,11 +225,13 @@ public class controller {
                 roi_mot_o();
                 break;
             case "tha_thang":
+                cong_roi_nhanh();
                 int so_o = khoi.tha_thang();
                 khoi.khi_tha_thang(so_o);
                 khoa();
                 break;
             case "giu":
+                cong_roi_nhanh();
                 khoi.giu();
                 khoi_moi();
                 break;
@@ -252,7 +253,11 @@ public class controller {
             ngang_bat_dau = System.currentTimeMillis();
             ngang_lan_cuoi = ngang_bat_dau;
         }
-        if (viec.equals("roi_nhanh") && so_o_roi_nhanh > 0) {
+        if (viec.equals("roi_nhanh")) cong_roi_nhanh();
+    }
+
+    private void cong_roi_nhanh() {
+        if (so_o_roi_nhanh > 0) {
             khoi.khi_roi_nhanh(so_o_roi_nhanh);
             so_o_roi_nhanh = 0;
         }
@@ -371,6 +376,7 @@ public class controller {
     }
 
     private void khoa() {
+        cong_roi_nhanh();
         khoi.khoa();
         khoi_moi();
     }
